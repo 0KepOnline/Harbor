@@ -1,0 +1,36 @@
+# name of the file with worlds
+worlds-list: 'worlds.json'
+
+# date & time (used for formatting timestamps)
+date-time:
+  date-format: 'yyyy/MM/dd HH:mm:ss O'
+  timezone: 'UTC'
+
+# world selection menu & selector item
+menu:
+  selector-material: 399 # nether star
+  selector-name: '§b§lSwitch to World'
+  selector-slot: 4
+
+  title: 'Where will we arrive next?'
+  world-name-prefix: '§f§l'
+  world-lore-prefix: '§8'
+  world-lore-empty: 'Nothing here...'
+  world-lore-seed: 'Seed: {seed}'
+  world-lore-last-played: 'Last played: {formatted-timestamp}'
+  world-lore-position: 'Position: {x} {y} {z}'
+
+# logging messages
+messages:
+  error: 'Error: {details}'
+  warning: 'Warning: {details}'
+
+  operation-failed: 'Operation failed: {details}'
+  world-selection: '{player} selected the world "{world}"'
+  server-closed: 'Thank you,
+
+    I''ll say goodbye soon.
+  
+    Though its the end of the world,
+  
+    Don''t blame yourself.'
