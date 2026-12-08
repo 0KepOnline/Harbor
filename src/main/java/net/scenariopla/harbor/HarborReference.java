@@ -42,8 +42,6 @@ public final class HarborReference {
     public static final double END_SPAWN_Y = 50;
     public static final double END_SPAWN_Z = 0;
 
-    public static final double BABYSITTER_MIN_Y = -32;
-    public static final long BABYSITTER_TIMER_TICKS = 20; // 1s
     public static final long UNLOAD_TIMER_TICKS = 40; // 2s
     public static final long PORTAL_COOLDOWN_MILLISECONDS = 3500;
 

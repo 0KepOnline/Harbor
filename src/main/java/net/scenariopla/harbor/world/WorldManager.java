@@ -3,6 +3,7 @@ package net.scenariopla.harbor.world;
 import net.minecraft.server.v1_5_R3.Packet205ClientCommand;
 import net.scenariopla.harbor.HarborReference;
 import net.scenariopla.harbor.inventory.CustomInventoryFactory;
+import net.scenariopla.harbor.task.Babysitter;
 import net.scenariopla.harbor.util.AnvilUtils;
 import net.scenariopla.harbor.util.WorldsListReader;
 
@@ -75,7 +76,7 @@ public final class WorldManager {
         }
 		createWorlds(worldName);
 		compileWorldSelectorMenu();
-		startBabysitter();
+        new Babysitter(plugin, this).start();
 	}
 
 
@@ -234,24 +235,6 @@ public final class WorldManager {
 		float[] rotation = currentEntry.getRotation();
 		return new Location(overworld, coords[0], coords[1], coords[2], rotation[0], rotation[1]);
 	}
-
-    private void startBabysitter() {
-        Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            if (overworld == null) {
-                return;
-            }
-            for (World world : activeWorlds()) {
-                for (Player player : world.getPlayers()) {
-                    // tp back if fell
-                    if (player.getLocation().getY() < HarborReference.BABYSITTER_MIN_Y) {
-                        player.teleport(getSpawnPoint());
-                    }
-                    EntityPlayer entityPlayer = ((CraftPlayer) player).getHandle();
-                    entityPlayer.updateInventory(entityPlayer.activeContainer);
-                }
-            }
-        }, HarborReference.BABYSITTER_TIMER_TICKS, HarborReference.BABYSITTER_TIMER_TICKS);
-    }
 
     private void teleportPlayer(Player player) {
         EntityPlayer entityPlayer = ((CraftPlayer) player).getHandle();
