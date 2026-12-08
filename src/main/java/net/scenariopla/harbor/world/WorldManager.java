@@ -6,6 +6,7 @@ import net.scenariopla.harbor.util.AnvilUtils;
 import net.scenariopla.harbor.util.WorldsListReader;
 
 import net.minecraft.server.v1_5_R3.EntityPlayer;
+import net.minecraft.server.v1_5_R3.MinecraftServer;
 import net.minecraft.server.v1_5_R3.RegionFileCache;
 import org.bukkit.Bukkit;
 import org.bukkit.Difficulty;
@@ -13,6 +14,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.craftbukkit.v1_5_R3.CraftServer;
 import org.bukkit.craftbukkit.v1_5_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -38,6 +40,7 @@ import java.util.Map;
 public final class WorldManager {
 	private final JavaPlugin plugin;
 	private final HarborReference strings;
+    private final MinecraftServer minecraftServer;
 
 	private final List<WorldEntry> worldEntries = new ArrayList<>();
     private WorldEntry currentEntry;
@@ -54,6 +57,7 @@ public final class WorldManager {
 	public WorldManager(JavaPlugin plugin, HarborReference strings) {
 		this.plugin = plugin;
 		this.strings = strings;
+        minecraftServer = ((CraftServer) Bukkit.getServer()).getServer();
 	}
 
 	public void init() throws IOException {
@@ -68,7 +72,7 @@ public final class WorldManager {
             AnvilUtils.deleteWorldCopies(worldName);
             throw exception;
         }
-		createWorlds(worldName, currentEntry);
+		createWorlds(worldName);
 		compileWorldSelectorMenu();
 		startBabysitter();
 	}
@@ -195,30 +199,31 @@ public final class WorldManager {
 		}
 	}
 
-	private void createWorlds(String worldName, WorldEntry entry) {
+	private void createWorlds(String worldName) {
 		File container = Bukkit.getWorldContainer();
-		overworld = createWorld(worldName, World.Environment.NORMAL, entry);
+		overworld = createWorld(worldName, World.Environment.NORMAL);
 
 		String netherName = worldName + HarborReference.NETHER_WORLD_SUFFIX;
 		nether = new File(container, netherName).isDirectory()
-				? createWorld(netherName, World.Environment.NETHER, entry)
+				? createWorld(netherName, World.Environment.NETHER)
                 : null;
 
 		String endName = worldName + HarborReference.END_WORLD_SUFFIX;
 		end = new File(container, endName).isDirectory()
-				? createWorld(endName, World.Environment.THE_END, entry)
+				? createWorld(endName, World.Environment.THE_END)
                 : null;
 	}
 
-	private World createWorld(String worldName, World.Environment environment, WorldEntry entry) {
+	private World createWorld(String worldName, World.Environment environment) {
 		World world = new WorldCreator(worldName).environment(environment).generator(new Void()).createWorld();
 		if (world == null) {
 			throw new IllegalStateException(worldName);
 		}
 		world.setAutoSave(false);
-		Difficulty difficulty = entry.getDifficulty();
+		Difficulty difficulty = Difficulty.getByValue(minecraftServer.getDifficulty());
 		if (difficulty != null) {
 			world.setDifficulty(difficulty);
+            world.setSpawnFlags(difficulty != Difficulty.PEACEFUL, minecraftServer.getSpawnAnimals());
 		}
 		return world;
 	}
@@ -250,7 +255,7 @@ public final class WorldManager {
     private void enterWorld(WorldEntry entry, String worldName) {
         List<World> previousWorlds = activeWorlds();
         try {
-            createWorlds(worldName, entry);
+            createWorlds(worldName);
             currentEntry = entry;
 
             strings.set(HarborReference.LAST_WORLD_KEY, entry.getDir().getName());

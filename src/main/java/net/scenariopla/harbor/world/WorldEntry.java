@@ -3,9 +3,7 @@ package net.scenariopla.harbor.world;
 import net.minecraft.server.v1_5_R3.*;
 import net.scenariopla.harbor.HarborReference;
 
-import org.bukkit.Difficulty;
 import org.bukkit.craftbukkit.v1_5_R3.inventory.CraftInventory;
-import org.bukkit.craftbukkit.v1_5_R3.inventory.CraftItemStack;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -25,7 +23,6 @@ public final class WorldEntry {
 	private final ItemStack selectorItemStack;
 	private final double[] coords;
 	private final float[] rotation;
-	private final Difficulty difficulty;
     private final InventoryEnderChest ec;
 
 	public WorldEntry(File dir, String selectorIdDamagePair, HarborReference strings) throws IOException {
@@ -47,9 +44,6 @@ public final class WorldEntry {
 			nbtTagCompound = NBTCompressedStreamTools.a(inputStream).getCompound("Data");
 		}
 		title = nbtTagCompound.getString("LevelName");
-		difficulty = nbtTagCompound.hasKey("Difficulty")
-				? Difficulty.getByValue(nbtTagCompound.getByte("Difficulty"))
-                : null;
 
         ///
         ///  TODO:
@@ -172,10 +166,6 @@ public final class WorldEntry {
 
 	public float[] getRotation() {
 		return rotation.clone(); // immutable by purpose
-	}
-
-	public Difficulty getDifficulty() {
-		return difficulty;
 	}
 
     public Inventory getEC() {
