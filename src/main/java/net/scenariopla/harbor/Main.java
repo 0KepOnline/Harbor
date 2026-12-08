@@ -28,7 +28,7 @@ public final class Main extends JavaPlugin {
             throw new IllegalStateException(exception);
         }
 
-        getServer().getPluginManager().registerEvents(new PlayerListener(worlds, strings), this);
+        getServer().getPluginManager().registerEvents(new PlayerListener(this, worlds, strings), this);
         getServer().getPluginManager().registerEvents(new InventoryListener(worlds), this);
         new WorldProtectionListener(this, worlds).register();
     }

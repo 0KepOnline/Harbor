@@ -4,11 +4,7 @@ import net.minecraft.server.v1_5_R3.EntityItem;
 import net.scenariopla.harbor.HarborReference;
 import net.scenariopla.harbor.world.WorldManager;
 
-import org.bukkit.GameMode;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.World;
-import org.bukkit.TravelAgent;
+import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.craftbukkit.v1_5_R3.entity.CraftItem;
 import org.bukkit.entity.Hanging;
@@ -24,6 +20,7 @@ import org.bukkit.event.player.*;
 import org.bukkit.event.block.Action;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -45,12 +42,14 @@ public final class PlayerListener implements Listener {
     );
 
 
+    private final JavaPlugin plugin;
 	private final WorldManager worlds;
 	private final HarborReference strings;
 
     private final Map<String, Long> lastPortalUse = new HashMap<>();
 
-	public PlayerListener(WorldManager worlds, HarborReference strings) {
+	public PlayerListener(JavaPlugin plugin, WorldManager worlds, HarborReference strings) {
+        this.plugin = plugin;
 		this.worlds = worlds;
 		this.strings = strings;
 	}
@@ -153,7 +152,7 @@ public final class PlayerListener implements Listener {
         }
         lastPortalUse.put(name, nowMS);
 		Location from = event.getFrom();
-		boolean inOverworld = from.getWorld() == worlds.getOverworld();
+		boolean inOverworld = from.getWorld().getEnvironment() == World.Environment.NORMAL;
 		switch (event.getCause()) {
             case NETHER_PORTAL:
                 World destination = inOverworld
@@ -179,14 +178,18 @@ public final class PlayerListener implements Listener {
                 return;
             case END_PORTAL:
                 Location target = inOverworld
-                        ? worlds.getEndPortalLocation()
+                        ? worlds.getEndTeleportLocation()
                         : worlds.getSpawnPoint();
+                event.setCancelled(true);
                 if (target == null) {
-                    event.setCancelled(true);
                     return;
                 }
-                event.setTo(target);
-                event.useTravelAgent(false);
+                final Player playerInPortal = event.getPlayer();
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (playerInPortal.isOnline()) {
+                        playerInPortal.teleport(target);
+                    }
+                });
                 return;
             default:
                 event.setCancelled(true);

@@ -6,11 +6,7 @@ import net.scenariopla.harbor.task.Babysitter;
 import net.scenariopla.harbor.util.AnvilUtils;
 import net.scenariopla.harbor.util.WorldsListReader;
 
-import net.minecraft.server.v1_5_R3.MinecraftServer;
-import net.minecraft.server.v1_5_R3.ChunkCoordinates;
-import net.minecraft.server.v1_5_R3.EntityPlayer;
-import net.minecraft.server.v1_5_R3.Packet205ClientCommand;
-import net.minecraft.server.v1_5_R3.RegionFileCache;
+import net.minecraft.server.v1_5_R3.*;
 import org.bukkit.Bukkit;
 import org.bukkit.Difficulty;
 import org.bukkit.Location;
@@ -51,7 +47,6 @@ public final class WorldManager {
     private World overworld;
     private World nether;
     private World end;
-    private ChunkCoordinates endPlatformCoords;
 
 	private Inventory selectorMenuInventory;
 	private ItemStack worldSelectorItemStack;
@@ -216,9 +211,6 @@ public final class WorldManager {
 		String endName = worldName + AnvilUtils.END_WORLD_SUFFIX;
 		end = new File(container, endName).isDirectory()
 				? createWorld(endName, World.Environment.THE_END)
-                : null;
-        endPlatformCoords = end != null
-                ? ((CraftWorld) end).getHandle().worldProvider.h() // get platform coords
                 : null;
 	}
 
@@ -416,11 +408,11 @@ public final class WorldManager {
 		return end;
 	}
 
-	public Location getEndPortalLocation() {
+	public Location getEndTeleportLocation() {
 		if (end == null) {
 			return null;
 		}
         // vanilla end platform
-		return new Location(end, endPlatformCoords.x, endPlatformCoords.y, endPlatformCoords.z);
+		return minecraftServer.getPlayerList().calculateTarget(getSpawnPoint(), ((CraftWorld) end).getHandle());
 	}
 }
