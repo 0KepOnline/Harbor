@@ -1,5 +1,6 @@
 package net.scenariopla.harbor.world;
 
+import net.minecraft.server.v1_5_R3.Packet205ClientCommand;
 import net.scenariopla.harbor.HarborReference;
 import net.scenariopla.harbor.inventory.CustomInventoryFactory;
 import net.scenariopla.harbor.util.AnvilUtils;
@@ -252,6 +253,20 @@ public final class WorldManager {
         }, HarborReference.BABYSITTER_TIMER_TICKS, HarborReference.BABYSITTER_TIMER_TICKS);
     }
 
+    private void teleportPlayer(Player player) {
+        EntityPlayer entityPlayer = ((CraftPlayer) player).getHandle();
+        if (entityPlayer.vehicle != null) {
+            entityPlayer.mount(null);
+        }
+        // shouldn't happen
+        if (entityPlayer.passenger != null) {
+            entityPlayer.passenger.mount(null);
+        }
+        player.closeInventory();
+        pollinateEC(player);
+        player.teleport(getSpawnPoint());
+    }
+
     private void enterWorld(WorldEntry entry, String worldName) {
         List<World> previousWorlds = activeWorlds();
         try {
@@ -269,9 +284,24 @@ public final class WorldManager {
             }
 
             for (Player player : Bukkit.getOnlinePlayers()) {
-                player.closeInventory();
-                pollinateEC(player);
-                player.teleport(getSpawnPoint());
+                final String playerName = player.getName();
+                EntityPlayer entityPlayer = ((CraftPlayer) player).getHandle();
+                if (entityPlayer.dead) {
+                    // you normally can't die in Harbor; this exists just to be sure (mostly to prevent a world
+                    // from being loaded forever if the player in it has their nbt modified to have Health = 0)
+                    Packet205ClientCommand respawnPacket = new Packet205ClientCommand();
+                    respawnPacket.a = 1; // respawn
+                    entityPlayer.playerConnection.a(respawnPacket);
+                    Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, () -> {
+                        Player playerRespawned = Bukkit.getPlayerExact(playerName);
+                        if (playerRespawned == null) {
+                            return;
+                        }
+                        teleportPlayer(playerRespawned);
+                    }, 1L);
+                    continue;
+                }
+                teleportPlayer(player);
             }
             // delay unloading until everyone is teleported
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
