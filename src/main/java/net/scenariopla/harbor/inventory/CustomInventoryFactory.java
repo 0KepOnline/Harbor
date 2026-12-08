@@ -12,6 +12,12 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.craftbukkit.v1_5_R3.inventory.CraftInventory;
 
 public final class CustomInventoryFactory {
+    public static final int SLOTS_HOPPER = 5;
+    public static final int SLOTS_DISPENSER = 9;
+    public static final int SLOTS_CHEST = 27;
+    public static final int SLOTS_CHEST_DOUBLE = 54;
+
+
     private CustomInventoryFactory() { }
 
 

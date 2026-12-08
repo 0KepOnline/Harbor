@@ -14,6 +14,8 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
 
+import static net.scenariopla.harbor.inventory.CustomInventoryFactory.SLOTS_CHEST_DOUBLE;
+
 public final class HarborReference {
     //public static final String NAME = "Harbor";
     //public static final String VERSION = "0.0.1";
@@ -24,23 +26,9 @@ public final class HarborReference {
     public static final String LAST_WORLD_KEY = "last-world";
     public static final String CONFIG_FILE = "config.yml";
 
-    public static final String WORLDS_DIRECTORY = "worlds";
-    public static final String REGION_DIRECTORY = "region";
-    public static final String LEVEL_FILE = "level.dat";
-
     public static final String TEMPORARY_WORLD_PREFIX = ".HARBOR-TMP_";
-    public static final String NETHER_WORLD_SUFFIX = "_nether";
-    public static final String END_WORLD_SUFFIX = "_the_end";
 
-    public static final int SLOTS_HOPPER = 5;
-    public static final int SLOTS_DISPENSER = 9;
-    public static final int SLOTS_CHEST = 27;
-    public static final int SLOTS_CHEST_DOUBLE = 54;
     public static final int MAX_WORLDS_COUNT = SLOTS_CHEST_DOUBLE; // TODO: add pagination?
-
-    public static final double END_SPAWN_X = 100;
-    public static final double END_SPAWN_Y = 50;
-    public static final double END_SPAWN_Z = 0;
 
     public static final long UNLOAD_TIMER_TICKS = 40; // 2s
     public static final long PORTAL_COOLDOWN_MILLISECONDS = 3500;

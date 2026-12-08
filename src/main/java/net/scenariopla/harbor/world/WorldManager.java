@@ -1,14 +1,15 @@
 package net.scenariopla.harbor.world;
 
-import net.minecraft.server.v1_5_R3.Packet205ClientCommand;
 import net.scenariopla.harbor.HarborReference;
 import net.scenariopla.harbor.inventory.CustomInventoryFactory;
 import net.scenariopla.harbor.task.Babysitter;
 import net.scenariopla.harbor.util.AnvilUtils;
 import net.scenariopla.harbor.util.WorldsListReader;
 
-import net.minecraft.server.v1_5_R3.EntityPlayer;
 import net.minecraft.server.v1_5_R3.MinecraftServer;
+import net.minecraft.server.v1_5_R3.ChunkCoordinates;
+import net.minecraft.server.v1_5_R3.EntityPlayer;
+import net.minecraft.server.v1_5_R3.Packet205ClientCommand;
 import net.minecraft.server.v1_5_R3.RegionFileCache;
 import org.bukkit.Bukkit;
 import org.bukkit.Difficulty;
@@ -17,6 +18,7 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.craftbukkit.v1_5_R3.CraftServer;
+import org.bukkit.craftbukkit.v1_5_R3.CraftWorld;
 import org.bukkit.craftbukkit.v1_5_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -49,6 +51,7 @@ public final class WorldManager {
     private World overworld;
     private World nether;
     private World end;
+    private ChunkCoordinates endPlatformCoords;
 
 	private Inventory selectorMenuInventory;
 	private ItemStack worldSelectorItemStack;
@@ -82,7 +85,7 @@ public final class WorldManager {
 
 
     private void loadWorlds() throws IOException {
-        File worldsDir = new File(plugin.getDataFolder(), HarborReference.WORLDS_DIRECTORY);
+        File worldsDir = new File(plugin.getDataFolder(), AnvilUtils.WORLDS_DIRECTORY);
         if (!worldsDir.exists()) {
             Files.createDirectory(worldsDir.toPath());
         }
@@ -169,17 +172,17 @@ public final class WorldManager {
 		InventoryType inventoryType;
 		int inventorySize;
         // most servers just use CHEST and don't care nowadays, even for <=5 options menus, why lol
-		if (worldsCount <= HarborReference.SLOTS_HOPPER) {
+		if (worldsCount <= CustomInventoryFactory.SLOTS_HOPPER) {
 			inventoryType = InventoryType.HOPPER;
 			inventorySize = inventoryType.getDefaultSize();
-		} else if (worldsCount <= HarborReference.SLOTS_DISPENSER) {
+		} else if (worldsCount <= CustomInventoryFactory.SLOTS_DISPENSER) {
 			inventoryType = InventoryType.DISPENSER;
 			inventorySize = inventoryType.getDefaultSize();
 		} else {
 			inventoryType = InventoryType.CHEST;
 			inventorySize = worldsCount <= 27
-					? HarborReference.SLOTS_CHEST
-                    : HarborReference.SLOTS_CHEST_DOUBLE;
+					? CustomInventoryFactory.SLOTS_CHEST
+                    : CustomInventoryFactory.SLOTS_CHEST_DOUBLE;
 		}
 
 		selectorMenuInventory = CustomInventoryFactory.create(inventoryType,
@@ -205,14 +208,17 @@ public final class WorldManager {
 		File container = Bukkit.getWorldContainer();
 		overworld = createWorld(worldName, World.Environment.NORMAL);
 
-		String netherName = worldName + HarborReference.NETHER_WORLD_SUFFIX;
+		String netherName = worldName + AnvilUtils.NETHER_WORLD_SUFFIX;
 		nether = new File(container, netherName).isDirectory()
 				? createWorld(netherName, World.Environment.NETHER)
                 : null;
 
-		String endName = worldName + HarborReference.END_WORLD_SUFFIX;
+		String endName = worldName + AnvilUtils.END_WORLD_SUFFIX;
 		end = new File(container, endName).isDirectory()
 				? createWorld(endName, World.Environment.THE_END)
+                : null;
+        endPlatformCoords = end != null
+                ? ((CraftWorld) end).getHandle().worldProvider.h() // get platform coords
                 : null;
 	}
 
@@ -415,9 +421,6 @@ public final class WorldManager {
 			return null;
 		}
         // vanilla end platform
-		return new Location(end,
-				HarborReference.END_SPAWN_X,
-				HarborReference.END_SPAWN_Y,
-				HarborReference.END_SPAWN_Z);
+		return new Location(end, endPlatformCoords.x, endPlatformCoords.y, endPlatformCoords.z);
 	}
 }

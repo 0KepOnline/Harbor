@@ -3,6 +3,7 @@ package net.scenariopla.harbor.world;
 import net.minecraft.server.v1_5_R3.*;
 import net.scenariopla.harbor.HarborReference;
 
+import net.scenariopla.harbor.util.AnvilUtils;
 import org.bukkit.craftbukkit.v1_5_R3.inventory.CraftInventory;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -27,7 +28,7 @@ public final class WorldEntry {
 
 	public WorldEntry(File dir, String selectorIdDamagePair, HarborReference strings) throws IOException {
 		this.dir = dir;
-		File levelFile = new File(dir, HarborReference.LEVEL_FILE);
+		File levelFile = new File(dir, AnvilUtils.LEVEL_FILE);
 		if (!dir.isDirectory()) {
 			throw new IOException(strings.format("messages.error",
                                                  "details",
