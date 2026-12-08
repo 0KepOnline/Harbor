@@ -31,9 +31,6 @@ public final class AnvilUtils {
 
 		File sourceLevel = new File(source, levelFileName);
 		File targetLevel = new File(target, levelFileName);
-		if (!target.mkdirs() && !target.isDirectory()) {
-			throw new IOException(target.getPath());
-		}
 
 		Files.copy(sourceLevel.toPath(), targetLevel.toPath(), StandardCopyOption.REPLACE_EXISTING);
 		for (File region : regions) {
