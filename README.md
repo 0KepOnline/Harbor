@@ -22,7 +22,7 @@ Copy the server .jar file into a separate (perfect if empty) directory and start
 java -Xms128M -Xmx512M -jar "craftbukkit-1.5.2-R1.0.jar" nogui
 ```
 
-(configure the memory limit to your needs, it may be less or more).
+(configure the memory limit to your needs, it may be less or more: if it crashes and that's concerning, allocate more; if it doesn't crash and that's concerning, allocate less).
 
 After the first run, stop the server from the CLI (`>stop`), no need in joining it by a client. Locate the `plugins/Harbor/` directory and add the worlds you want to visit together inside the `worlds` directory there. You also must create a worlds list (normally named `worlds.json`) inside the plugin directory, and add your worlds there with id:damage pairs for the corresponding selector items:
 
