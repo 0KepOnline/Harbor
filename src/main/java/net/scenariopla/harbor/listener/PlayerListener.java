@@ -4,9 +4,12 @@ import net.scenariopla.harbor.HarborReference;
 import net.scenariopla.harbor.world.WorldManager;
 
 import net.minecraft.server.v1_5_R3.EntityItem;
+import net.minecraft.server.v1_5_R3.PlayerAbilities;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.craftbukkit.v1_5_R3.entity.CraftItem;
+import org.bukkit.craftbukkit.v1_5_R3.entity.CraftPlayer;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Hanging;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
@@ -47,11 +50,13 @@ public final class PlayerListener implements Listener {
     private final HarborReference strings;
 
     private final Map<String, Long> lastPortalUse = new HashMap<>();
+    private final int selectorItemSlot;
 
     public PlayerListener(JavaPlugin plugin, WorldManager worlds, HarborReference strings) {
         this.plugin = plugin;
         this.worlds = worlds;
         this.strings = strings;
+        selectorItemSlot = strings.getInt("menu.selector-slot");
     }
 
 
@@ -60,10 +65,11 @@ public final class PlayerListener implements Listener {
             player.setGameMode(GameMode.CREATIVE);
         }
         player.setAllowFlight(true);
+        ((CraftPlayer) player).getHandle().abilities.canInstantlyBuild = false; // SERVER-SIDE ONLY !!!
     }
 
     private static boolean isBlockInteractive(Block block) {
-        return block != null && INTERACTIVE_BLOCKS.contains(block.getType());
+        return INTERACTIVE_BLOCKS.contains(block.getType());
     }
 
     @EventHandler
@@ -73,9 +79,14 @@ public final class PlayerListener implements Listener {
         worlds.pollinateEC(player);
         PlayerInventory playerInventory = player.getInventory();
         playerInventory.clear();
-        playerInventory.setItem(strings.getInt("menu.selector-slot"), worlds.getWorldSelectorItemStack());
-        playerInventory.setHeldItemSlot(strings.getInt("menu.selector-slot"));
+        playerInventory.setItem(selectorItemSlot, worlds.getWorldSelectorItemStack());
+        playerInventory.setHeldItemSlot(selectorItemSlot);
         player.teleport(worlds.getSpawnPoint());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        lastPortalUse.remove(event.getPlayer().getName());
     }
 
     @EventHandler
@@ -89,16 +100,22 @@ public final class PlayerListener implements Listener {
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
         event.setRespawnLocation(worlds.getSpawnPoint());
+        Player player = event.getPlayer();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.isOnline()) {
+                enforceCreative(player);
+            }
+        });
     }
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onInteract(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        Action action = event.getAction();
         ItemStack itemStack = event.getItem();
         if (itemStack == null || itemStack.getType() != worlds.getWorldSelectorItemStack().getType()) {
             return;
         }
-        Player player = event.getPlayer();
-        Action action = event.getAction();
         if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK
                 && (player.isSneaking() || !isBlockInteractive(event.getClickedBlock()))) {
             event.setCancelled(true);
@@ -137,9 +154,11 @@ public final class PlayerListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onDamage(EntityDamageEvent event) {
-        boolean isByPlayer = event instanceof EntityDamageByEntityEvent
-                && ((EntityDamageByEntityEvent) event).getDamager() instanceof Player;
-        if (event.getEntity() instanceof Player || (event.getEntity() instanceof Hanging && isByPlayer)) {
+        Entity entity = event.getEntity();
+        if (entity instanceof Player
+                || (entity instanceof Hanging
+                    && event instanceof EntityDamageByEntityEvent
+                && ((EntityDamageByEntityEvent) event).getDamager() instanceof Player)) {
             event.setCancelled(true);
         }
     }
