@@ -120,6 +120,14 @@ public final class WorldEntry {
                     strings.format("menu.world-lore-seed", "seed", String.valueOf(worldSeed)),
                     strings));
         }
+        if (!strings.get("menu.world-lore-time").isEmpty() && nbtTagCompound.hasKey("Time"))
+        {
+            long timePlayedT = nbtTagCompound.getLong("Time");
+            loreLines.add(addSelectorLorePrefix(strings.format("menu.world-lore-time",
+                                  "time", strings.formatTimeElapsed(timePlayedT / 20),
+                                                "ticks", String.valueOf(timePlayedT)),
+                                                strings));
+        }
         if (!strings.get("menu.world-lore-last-played").isEmpty() && nbtTagCompound.hasKey("LastPlayed"))
         {
             long lastPlayedTimestamp = nbtTagCompound.getLong("LastPlayed");

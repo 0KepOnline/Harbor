@@ -100,4 +100,18 @@ public final class HarborReference {
     public String formatTimestamp(long milliseconds) {
         return Instant.ofEpochMilli(milliseconds).atZone(zone).format(dateTimeFormatter);
     }
+
+    public String formatTimeElapsed(long seconds) {
+        String d = format("date-time.time-days", "days", String.valueOf(seconds / 86400));
+        String h = format("date-time.time-hours", "hours", String.valueOf(seconds / 3600 % 24));
+        String m = format("date-time.time-minutes", "minutes", String.valueOf(seconds / 60 % 60));
+        String s = format("date-time.time-seconds", "seconds", String.valueOf(seconds % 60));
+        return seconds >= 86400
+                ? String.format("%s %s %s %s", d, h, m, s)
+                : seconds >= 3600
+                ? String.format("%s %s %s", h, m, s)
+                : seconds >= 60
+                ? String.format("%s %s", m, s)
+                : s;
+    }
 }
