@@ -14,10 +14,7 @@ import org.bukkit.event.entity.EntityPortalEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.hanging.HangingPlaceEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.player.PlayerBucketEmptyEvent;
-import org.bukkit.event.player.PlayerBucketFillEvent;
-import org.bukkit.event.player.PlayerDropItemEvent;
-import org.bukkit.event.player.PlayerPickupItemEvent;
+import org.bukkit.event.player.*;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -34,6 +31,7 @@ public final class WorldProtectionListener implements Listener {
             FoodLevelChangeEvent.class,
             PlayerPickupItemEvent.class,
             PlayerDropItemEvent.class,
+            PlayerEditBookEvent.class,
             InventoryDragEvent.class,
             EntityPortalEvent.class
     );

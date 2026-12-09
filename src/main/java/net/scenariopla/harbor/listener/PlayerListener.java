@@ -4,7 +4,6 @@ import net.scenariopla.harbor.HarborReference;
 import net.scenariopla.harbor.world.WorldManager;
 
 import net.minecraft.server.v1_5_R3.EntityItem;
-import net.minecraft.server.v1_5_R3.PlayerAbilities;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.craftbukkit.v1_5_R3.entity.CraftItem;
@@ -47,16 +46,12 @@ public final class PlayerListener implements Listener {
 
     private final JavaPlugin plugin;
     private final WorldManager worlds;
-    private final HarborReference strings;
 
     private final Map<String, Long> lastPortalUse = new HashMap<>();
-    private final int selectorItemSlot;
 
-    public PlayerListener(JavaPlugin plugin, WorldManager worlds, HarborReference strings) {
+    public PlayerListener(JavaPlugin plugin, WorldManager worlds) {
         this.plugin = plugin;
         this.worlds = worlds;
-        this.strings = strings;
-        selectorItemSlot = strings.getInt("menu.selector-slot");
     }
 
 
@@ -79,8 +74,8 @@ public final class PlayerListener implements Listener {
         worlds.pollinateEC(player);
         PlayerInventory playerInventory = player.getInventory();
         playerInventory.clear();
-        playerInventory.setItem(selectorItemSlot, worlds.getWorldSelectorItemStack());
-        playerInventory.setHeldItemSlot(selectorItemSlot);
+        playerInventory.setItem(worlds.getWorldSelectorSlot(), worlds.getWorldSelectorItemStack());
+        playerInventory.setHeldItemSlot(worlds.getWorldSelectorSlot());
         player.teleport(worlds.getSpawnPoint());
     }
 
@@ -113,7 +108,9 @@ public final class PlayerListener implements Listener {
         Player player = event.getPlayer();
         Action action = event.getAction();
         ItemStack itemStack = event.getItem();
-        if (itemStack == null || itemStack.getType() != worlds.getWorldSelectorItemStack().getType()) {
+        if (itemStack == null
+                || itemStack.getType() != worlds.getWorldSelectorItemStack().getType()
+                || player.getInventory().getHeldItemSlot() != worlds.getWorldSelectorSlot()) {
             return;
         }
         if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK

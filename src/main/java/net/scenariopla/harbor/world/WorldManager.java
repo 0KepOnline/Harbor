@@ -50,6 +50,7 @@ public final class WorldManager {
 
     private Inventory selectorMenuInventory;
     private ItemStack worldSelectorItemStack;
+    private int worldSelectorSlot;
 
     private int namesakeCounter;
     private volatile boolean switching;
@@ -58,6 +59,7 @@ public final class WorldManager {
         this.plugin = plugin;
         this.strings = strings;
         minecraftServer = ((CraftServer) Bukkit.getServer()).getServer();
+        worldSelectorSlot = strings.getInt("menu.selector-slot");
     }
 
     public void init() throws IOException {
@@ -394,6 +396,10 @@ public final class WorldManager {
 
     public ItemStack getWorldSelectorItemStack() {
         return worldSelectorItemStack;
+    }
+
+    public int getWorldSelectorSlot() {
+        return worldSelectorSlot;
     }
 
     public int getWorldCount() {
