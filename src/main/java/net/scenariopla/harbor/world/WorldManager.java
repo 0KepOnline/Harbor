@@ -42,6 +42,7 @@ public final class WorldManager {
     private final HarborReference strings;
     private final MinecraftServer minecraftServer;
 
+    private World holderPlace; // placeholder world ("world")
     private final List<WorldEntry> worldEntries = new ArrayList<>();
     private WorldEntry currentEntry;
     private World overworld;
@@ -63,6 +64,8 @@ public final class WorldManager {
     }
 
     public void init() throws IOException {
+        holderPlace = Bukkit.getWorlds().get(0);
+
         cleanup();
         loadWorlds();
         selectLastWorld();
@@ -144,12 +147,14 @@ public final class WorldManager {
     }
 
     private void selectLastWorld() {
-        String lastWorldDir = plugin.getConfig().getString(HarborReference.LAST_WORLD_KEY, "");
+        String lastWorldDir = strings.get(HarborReference.LAST_WORLD_KEY, "");
         currentEntry = worldEntries.get(0);
-        for (WorldEntry entry : worldEntries) {
-            if (entry.getDir().getName().equals(lastWorldDir)) {
-                currentEntry = entry;
-                break;
+        if (!lastWorldDir.isEmpty()) {
+            for (WorldEntry entry : worldEntries) {
+                if (entry.getDir().getName().equals(lastWorldDir)) {
+                    currentEntry = entry;
+                    break;
+                }
             }
         }
     }
@@ -201,9 +206,22 @@ public final class WorldManager {
         }
     }
 
+    private void takeOver() {
+        WorldServer worldServerOverworld = ((CraftWorld) overworld).getHandle();
+        String name = overworld.getName();
+        if (!Bukkit.unloadWorld(overworld, false)) {
+            throw new IllegalStateException("Unable to detach " + name);
+        }
+        minecraftServer.worlds.add(worldServerOverworld);
+        worldServerOverworld.worldData.setName(holderPlace.getName());
+        ((CraftServer) Bukkit.getServer()).addWorld(overworld);
+        worldServerOverworld.worldData.setName(name);
+    }
+
     private void createWorlds(String worldName) {
         File container = Bukkit.getWorldContainer();
         overworld = createWorld(worldName, World.Environment.NORMAL);
+        takeOver(); // takes the first (main) world's place
 
         String netherName = worldName + AnvilUtils.NETHER_WORLD_SUFFIX;
         nether = new File(container, netherName).isDirectory()
@@ -341,6 +359,11 @@ public final class WorldManager {
     }
 
     public void shutdown() {
+        if (overworld != null && Bukkit.getWorlds().get(0) == overworld) {
+            CraftServer server = (CraftServer) Bukkit.getServer();
+            server.addWorld(holderPlace);
+            server.addWorld(overworld);
+        }
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (isWorldTemporary(player.getWorld())) {
                 player.kickPlayer(strings.get("messages.server-closed"));

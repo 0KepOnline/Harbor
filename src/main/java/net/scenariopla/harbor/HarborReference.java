@@ -62,6 +62,8 @@ public final class HarborReference {
         }
     }
 
+
+
     public static HarborReference load(JavaPlugin plugin) {
         File stringsFile = new File(plugin.getDataFolder(), CONFIG_FILE);
         if (!stringsFile.isFile()) {
@@ -82,6 +84,11 @@ public final class HarborReference {
         Files.write(file.toPath(), values.saveToString().getBytes(StandardCharsets.UTF_8));
     }
 
+
+    public String get(String key, String fallback) {
+        return values.getString(key, fallback);
+    }
+
     public String get(String key) {
         String value = values.getString(key);
         if (value == null) {
@@ -97,9 +104,11 @@ public final class HarborReference {
         return values.getInt(key);
     }
 
+
     public void set(String key, String value) {
         values.set(key, value);
     }
+
 
     public String format(String key, String... replacements) {
         String result = get(key);
