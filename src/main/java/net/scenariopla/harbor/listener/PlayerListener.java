@@ -1,9 +1,9 @@
 package net.scenariopla.harbor.listener;
 
-import net.minecraft.server.v1_5_R3.EntityItem;
 import net.scenariopla.harbor.HarborReference;
 import net.scenariopla.harbor.world.WorldManager;
 
+import net.minecraft.server.v1_5_R3.EntityItem;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.craftbukkit.v1_5_R3.entity.CraftItem;
@@ -68,7 +68,7 @@ public final class PlayerListener implements Listener {
 
 	@EventHandler
 	public void onJoin(PlayerJoinEvent event) {
-		Player player = event.getPlayer();
+        Player player = event.getPlayer();
 		enforceCreative(player);
         worlds.pollinateEC(player);
         PlayerInventory playerInventory = player.getInventory();
@@ -80,7 +80,10 @@ public final class PlayerListener implements Listener {
 
 	@EventHandler
 	public void onChangedWorld(PlayerChangedWorldEvent event) {
-		enforceCreative(event.getPlayer());
+        Player player = event.getPlayer();
+		enforceCreative(player);
+        player.setExp(0);
+        player.setLevel(0);
 	}
 
 	@EventHandler
@@ -187,6 +190,7 @@ public final class PlayerListener implements Listener {
                 final Player playerInPortal = event.getPlayer();
                 Bukkit.getScheduler().runTask(plugin, () -> {
                     if (playerInPortal.isOnline()) {
+                        target.getWorld().setKeepSpawnInMemory(true);
                         playerInPortal.teleport(target);
                     }
                 });

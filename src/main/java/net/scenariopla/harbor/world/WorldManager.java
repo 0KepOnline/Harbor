@@ -212,6 +212,12 @@ public final class WorldManager {
 		end = new File(container, endName).isDirectory()
 				? createWorld(endName, World.Environment.THE_END)
                 : null;
+        Location endPlatformCoords = getEndTeleportLocation();
+        if (endPlatformCoords != null) {
+            end.setSpawnLocation(endPlatformCoords.getBlockX(),
+                                 endPlatformCoords.getBlockY(),
+                                 endPlatformCoords.getBlockZ());
+        }
 	}
 
 	private World createWorld(String worldName, World.Environment environment) {
@@ -235,14 +241,8 @@ public final class WorldManager {
 	}
 
     private void teleportPlayer(Player player) {
-        EntityPlayer entityPlayer = ((CraftPlayer) player).getHandle();
-        if (entityPlayer.vehicle != null) {
-            entityPlayer.mount(null);
-        }
-        // shouldn't happen
-        if (entityPlayer.passenger != null) {
-            entityPlayer.passenger.mount(null);
-        }
+        player.leaveVehicle();
+        player.eject(); // shouldn't happen
         player.closeInventory();
         pollinateEC(player);
         player.teleport(getSpawnPoint());
