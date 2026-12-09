@@ -288,8 +288,17 @@ public final class WorldManager {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 for (World previousWorld : previousWorlds) {
                     if (Bukkit.unloadWorld(previousWorld, false)) {
-                        RegionFileCache.a(); // close
-                        AnvilUtils.deleteRecursively(previousWorld.getWorldFolder());
+                        final File previousWorldDir = previousWorld.getWorldFolder();
+                        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+                            try {
+                                FileIOThread.a.a(); // wait until done
+                            } catch (Exception ignored) {
+                            }
+                            Bukkit.getScheduler().runTask(plugin, () -> {
+                                RegionFileCache.a(); // close
+                                AnvilUtils.deleteRecursively(previousWorldDir);
+                            });
+                        });
                     } else {
                         plugin.getLogger().warning(strings.format("messages.warning",
                                                    "details",
@@ -345,7 +354,11 @@ public final class WorldManager {
                                            "Unable to unload " + world.getName()));
             }
         }
-        RegionFileCache.a();
+        try {
+            FileIOThread.a.a(); // wait until done
+        } catch (Exception ignored) {
+        }
+        RegionFileCache.a(); // close
         for (File dir : cleanupQueue) {
             AnvilUtils.deleteRecursively(dir);
         }
