@@ -225,7 +225,6 @@ public final class WorldManager {
         if (world == null) {
             throw new IllegalStateException(worldName);
         }
-        world.setAutoSave(false);
         Difficulty difficulty = Difficulty.getByValue(minecraftServer.getDifficulty());
         if (difficulty != null) {
             world.setDifficulty(difficulty);

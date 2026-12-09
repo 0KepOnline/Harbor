@@ -3,6 +3,7 @@ package net.scenariopla.harbor.listener;
 import net.scenariopla.harbor.world.WorldManager;
 
 import org.bukkit.Bukkit;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
@@ -67,8 +68,9 @@ public final class WorldProtectionListener implements Listener {
         }
         final Player player = event.getPlayer();
         final Block block = event.getBlock();
+        final World worldPlayer = player.getWorld();
         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (!player.isOnline() || !worlds.isWorldActive(player.getWorld()) || player.getWorld() != block.getWorld()) {
+            if (!player.isOnline() || !worlds.isWorldActive(worldPlayer) || worldPlayer != block.getWorld()) {
                 return;
             }
             for (BlockFace face : RESEND_FACES) {
