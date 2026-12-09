@@ -43,16 +43,16 @@ public final class PlayerListener implements Listener {
 
 
     private final JavaPlugin plugin;
-	private final WorldManager worlds;
-	private final HarborReference strings;
+    private final WorldManager worlds;
+    private final HarborReference strings;
 
     private final Map<String, Long> lastPortalUse = new HashMap<>();
 
-	public PlayerListener(JavaPlugin plugin, WorldManager worlds, HarborReference strings) {
+    public PlayerListener(JavaPlugin plugin, WorldManager worlds, HarborReference strings) {
         this.plugin = plugin;
-		this.worlds = worlds;
-		this.strings = strings;
-	}
+        this.worlds = worlds;
+        this.strings = strings;
+    }
 
 
     private static void enforceCreative(Player player) {
@@ -66,60 +66,60 @@ public final class PlayerListener implements Listener {
         return block != null && INTERACTIVE_BLOCKS.contains(block.getType());
     }
 
-	@EventHandler
-	public void onJoin(PlayerJoinEvent event) {
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-		enforceCreative(player);
+        enforceCreative(player);
         worlds.pollinateEC(player);
         PlayerInventory playerInventory = player.getInventory();
         playerInventory.clear();
         playerInventory.setItem(strings.getInt("menu.selector-slot"), worlds.getWorldSelectorItemStack());
         playerInventory.setHeldItemSlot(strings.getInt("menu.selector-slot"));
-		player.teleport(worlds.getSpawnPoint());
-	}
+        player.teleport(worlds.getSpawnPoint());
+    }
 
-	@EventHandler
-	public void onChangedWorld(PlayerChangedWorldEvent event) {
+    @EventHandler
+    public void onChangedWorld(PlayerChangedWorldEvent event) {
         Player player = event.getPlayer();
-		enforceCreative(player);
+        enforceCreative(player);
         player.setExp(0);
         player.setLevel(0);
-	}
+    }
 
-	@EventHandler
-	public void onRespawn(PlayerRespawnEvent event) {
-		event.setRespawnLocation(worlds.getSpawnPoint());
-	}
+    @EventHandler
+    public void onRespawn(PlayerRespawnEvent event) {
+        event.setRespawnLocation(worlds.getSpawnPoint());
+    }
 
-	@EventHandler(priority = EventPriority.HIGH)
-	public void onInteract(PlayerInteractEvent event) {
-		ItemStack itemStack = event.getItem();
-		if (itemStack == null || itemStack.getType() != worlds.getWorldSelectorItemStack().getType()) {
-			return;
-		}
-		Player player = event.getPlayer();
-		Action action = event.getAction();
-		if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onInteract(PlayerInteractEvent event) {
+        ItemStack itemStack = event.getItem();
+        if (itemStack == null || itemStack.getType() != worlds.getWorldSelectorItemStack().getType()) {
+            return;
+        }
+        Player player = event.getPlayer();
+        Action action = event.getAction();
+        if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK
                 && (player.isSneaking() || !isBlockInteractive(event.getClickedBlock()))) {
-			event.setCancelled(true);
-			player.openInventory(worlds.getSelectorMenuInventory());
-		}
-	}
+            event.setCancelled(true);
+            player.openInventory(worlds.getSelectorMenuInventory());
+        }
+    }
 
-	@EventHandler(priority = EventPriority.HIGH)
-	public void onInteractEntity(PlayerInteractEntityEvent event) {
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onInteractEntity(PlayerInteractEntityEvent event) {
         // players can't rotate items, and also can't put their world selector there
-		if (event.getRightClicked() instanceof ItemFrame) {
-			event.setCancelled(true);
-		}
-	}
+        if (event.getRightClicked() instanceof ItemFrame) {
+            event.setCancelled(true);
+        }
+    }
 
-	@EventHandler(priority = EventPriority.HIGH)
-	public void onHangingBreak(HangingBreakByEntityEvent event) {
-		if (event.getRemover() instanceof Player) {
-			event.setCancelled(true);
-		}
-	}
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onHangingBreak(HangingBreakByEntityEvent event) {
+        if (event.getRemover() instanceof Player) {
+            event.setCancelled(true);
+        }
+    }
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onDrop(PlayerDropItemEvent event) {
@@ -135,17 +135,17 @@ public final class PlayerListener implements Listener {
         ((EntityItem) ((CraftItem) event.getItemDrop()).getHandle()).getItemStack().count = 0;
     }
 
-	@EventHandler(priority = EventPriority.HIGH)
-	public void onDamage(EntityDamageEvent event) {
-		boolean isByPlayer = event instanceof EntityDamageByEntityEvent
-				&& ((EntityDamageByEntityEvent) event).getDamager() instanceof Player;
-		if (event.getEntity() instanceof Player || (event.getEntity() instanceof Hanging && isByPlayer)) {
-			event.setCancelled(true);
-		}
-	}
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onDamage(EntityDamageEvent event) {
+        boolean isByPlayer = event instanceof EntityDamageByEntityEvent
+                && ((EntityDamageByEntityEvent) event).getDamager() instanceof Player;
+        if (event.getEntity() instanceof Player || (event.getEntity() instanceof Hanging && isByPlayer)) {
+            event.setCancelled(true);
+        }
+    }
 
-	@EventHandler(priority = EventPriority.HIGH)
-	public void onPortal(PlayerPortalEvent event) {
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onPortal(PlayerPortalEvent event) {
         String name = event.getPlayer().getName();
         long nowMS = System.currentTimeMillis();
         Long lastUseMS = lastPortalUse.get(name);
@@ -154,9 +154,9 @@ public final class PlayerListener implements Listener {
             return;
         }
         lastPortalUse.put(name, nowMS);
-		Location from = event.getFrom();
-		boolean inOverworld = from.getWorld().getEnvironment() == World.Environment.NORMAL;
-		switch (event.getCause()) {
+        Location from = event.getFrom();
+        boolean inOverworld = from.getWorld().getEnvironment() == World.Environment.NORMAL;
+        switch (event.getCause()) {
             case NETHER_PORTAL:
                 World destination = inOverworld
                         ? worlds.getNether()
@@ -198,12 +198,12 @@ public final class PlayerListener implements Listener {
             default:
                 event.setCancelled(true);
         }
-	}
+    }
 
-	@EventHandler
-	public void onCommand(PlayerCommandPreprocessEvent event) {
-		if (!event.getPlayer().isOp()) {
-			event.setCancelled(true);
-		}
-	}
+    @EventHandler
+    public void onCommand(PlayerCommandPreprocessEvent event) {
+        if (!event.getPlayer().isOp()) {
+            event.setCancelled(true);
+        }
+    }
 }

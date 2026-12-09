@@ -38,44 +38,44 @@ import java.util.List;
 import java.util.Map;
 
 public final class WorldManager {
-	private final JavaPlugin plugin;
-	private final HarborReference strings;
+    private final JavaPlugin plugin;
+    private final HarborReference strings;
     private final MinecraftServer minecraftServer;
 
-	private final List<WorldEntry> worldEntries = new ArrayList<>();
+    private final List<WorldEntry> worldEntries = new ArrayList<>();
     private WorldEntry currentEntry;
     private World overworld;
     private World nether;
     private World end;
 
-	private Inventory selectorMenuInventory;
-	private ItemStack worldSelectorItemStack;
+    private Inventory selectorMenuInventory;
+    private ItemStack worldSelectorItemStack;
 
     private int namesakeCounter;
-	private volatile boolean switching;
+    private volatile boolean switching;
 
-	public WorldManager(JavaPlugin plugin, HarborReference strings) {
-		this.plugin = plugin;
-		this.strings = strings;
+    public WorldManager(JavaPlugin plugin, HarborReference strings) {
+        this.plugin = plugin;
+        this.strings = strings;
         minecraftServer = ((CraftServer) Bukkit.getServer()).getServer();
-	}
+    }
 
-	public void init() throws IOException {
-		cleanup();
-		loadWorlds();
-		selectLastWorld();
+    public void init() throws IOException {
+        cleanup();
+        loadWorlds();
+        selectLastWorld();
 
-		String worldName = getNewTemporaryWorldName();
+        String worldName = getNewTemporaryWorldName();
         try {
             AnvilUtils.copyWorld(currentEntry.getDir(), worldName, strings);
         } catch (IOException exception) {
             AnvilUtils.deleteWorldCopies(worldName);
             throw exception;
         }
-		createWorlds(worldName);
-		compileWorldSelectorMenu();
+        createWorlds(worldName);
+        compileWorldSelectorMenu();
         new Babysitter(plugin, this).start();
-	}
+    }
 
 
 
@@ -125,32 +125,32 @@ public final class WorldManager {
         }
     }
 
-	private void cleanup() {
-		File[] worldDirs = Bukkit.getWorldContainer().listFiles();
-		if (worldDirs == null) {
-			return;
-		}
-		for (File folder : worldDirs) {
-			if (folder.getName().startsWith(HarborReference.TEMPORARY_WORLD_PREFIX)) {
-				AnvilUtils.deleteRecursively(folder);
-			}
-		}
-	}
+    private void cleanup() {
+        File[] worldDirs = Bukkit.getWorldContainer().listFiles();
+        if (worldDirs == null) {
+            return;
+        }
+        for (File folder : worldDirs) {
+            if (folder.getName().startsWith(HarborReference.TEMPORARY_WORLD_PREFIX)) {
+                AnvilUtils.deleteRecursively(folder);
+            }
+        }
+    }
 
     private String getNewTemporaryWorldName() {
         return HarborReference.TEMPORARY_WORLD_PREFIX + namesakeCounter++;
     }
 
-	private void selectLastWorld() {
-		String lastWorldDir = plugin.getConfig().getString(HarborReference.LAST_WORLD_KEY, "");
-		currentEntry = worldEntries.get(0);
-		for (WorldEntry entry : worldEntries) {
-			if (entry.getDir().getName().equals(lastWorldDir)) {
-				currentEntry = entry;
-				break;
-			}
-		}
-	}
+    private void selectLastWorld() {
+        String lastWorldDir = plugin.getConfig().getString(HarborReference.LAST_WORLD_KEY, "");
+        currentEntry = worldEntries.get(0);
+        for (WorldEntry entry : worldEntries) {
+            if (entry.getDir().getName().equals(lastWorldDir)) {
+                currentEntry = entry;
+                break;
+            }
+        }
+    }
 
     private List<World> activeWorlds() {
         List<World> worlds = new ArrayList<>();
@@ -162,55 +162,55 @@ public final class WorldManager {
         return worlds;
     }
 
-	private void compileWorldSelectorMenu() {
-		int worldsCount = worldEntries.size();
-		InventoryType inventoryType;
-		int inventorySize;
+    private void compileWorldSelectorMenu() {
+        int worldsCount = worldEntries.size();
+        InventoryType inventoryType;
+        int inventorySize;
         // most servers just use CHEST and don't care nowadays, even for <=5 options menus, why lol
-		if (worldsCount <= CustomInventoryFactory.SLOTS_HOPPER) {
-			inventoryType = InventoryType.HOPPER;
-			inventorySize = inventoryType.getDefaultSize();
-		} else if (worldsCount <= CustomInventoryFactory.SLOTS_DISPENSER) {
-			inventoryType = InventoryType.DISPENSER;
-			inventorySize = inventoryType.getDefaultSize();
-		} else {
-			inventoryType = InventoryType.CHEST;
-			inventorySize = worldsCount <= 27
-					? CustomInventoryFactory.SLOTS_CHEST
+        if (worldsCount <= CustomInventoryFactory.SLOTS_HOPPER) {
+            inventoryType = InventoryType.HOPPER;
+            inventorySize = inventoryType.getDefaultSize();
+        } else if (worldsCount <= CustomInventoryFactory.SLOTS_DISPENSER) {
+            inventoryType = InventoryType.DISPENSER;
+            inventorySize = inventoryType.getDefaultSize();
+        } else {
+            inventoryType = InventoryType.CHEST;
+            inventorySize = worldsCount <= 27
+                    ? CustomInventoryFactory.SLOTS_CHEST
                     : CustomInventoryFactory.SLOTS_CHEST_DOUBLE;
-		}
+        }
 
-		selectorMenuInventory = CustomInventoryFactory.create(inventoryType,
+        selectorMenuInventory = CustomInventoryFactory.create(inventoryType,
                                                              inventorySize,
                                                              strings.get("menu.title"));
 
-		for (int slot = 0; slot < worldsCount; slot++) {
-			selectorMenuInventory.setItem(slot, worldEntries.get(slot).getSelectorItemStack());
-		}
-		Material worldSelectorMaterial = Material.getMaterial(strings.getInt("menu.selector-material"));
-		if (worldSelectorMaterial == null) {
+        for (int slot = 0; slot < worldsCount; slot++) {
+            selectorMenuInventory.setItem(slot, worldEntries.get(slot).getSelectorItemStack());
+        }
+        Material worldSelectorMaterial = Material.getMaterial(strings.getInt("menu.selector-material"));
+        if (worldSelectorMaterial == null) {
             worldSelectorMaterial = Material.NETHER_STAR;
-		}
-		worldSelectorItemStack = new ItemStack(worldSelectorMaterial);
-		ItemMeta worldSelectorItemMeta = worldSelectorItemStack.getItemMeta();
-		if (worldSelectorItemMeta != null) {
-			worldSelectorItemMeta.setDisplayName(strings.get("menu.selector-name"));
-			worldSelectorItemStack.setItemMeta(worldSelectorItemMeta);
-		}
-	}
+        }
+        worldSelectorItemStack = new ItemStack(worldSelectorMaterial);
+        ItemMeta worldSelectorItemMeta = worldSelectorItemStack.getItemMeta();
+        if (worldSelectorItemMeta != null) {
+            worldSelectorItemMeta.setDisplayName(strings.get("menu.selector-name"));
+            worldSelectorItemStack.setItemMeta(worldSelectorItemMeta);
+        }
+    }
 
-	private void createWorlds(String worldName) {
-		File container = Bukkit.getWorldContainer();
-		overworld = createWorld(worldName, World.Environment.NORMAL);
+    private void createWorlds(String worldName) {
+        File container = Bukkit.getWorldContainer();
+        overworld = createWorld(worldName, World.Environment.NORMAL);
 
-		String netherName = worldName + AnvilUtils.NETHER_WORLD_SUFFIX;
-		nether = new File(container, netherName).isDirectory()
-				? createWorld(netherName, World.Environment.NETHER)
+        String netherName = worldName + AnvilUtils.NETHER_WORLD_SUFFIX;
+        nether = new File(container, netherName).isDirectory()
+                ? createWorld(netherName, World.Environment.NETHER)
                 : null;
 
-		String endName = worldName + AnvilUtils.END_WORLD_SUFFIX;
-		end = new File(container, endName).isDirectory()
-				? createWorld(endName, World.Environment.THE_END)
+        String endName = worldName + AnvilUtils.END_WORLD_SUFFIX;
+        end = new File(container, endName).isDirectory()
+                ? createWorld(endName, World.Environment.THE_END)
                 : null;
         Location endPlatformCoords = getEndTeleportLocation();
         if (endPlatformCoords != null) {
@@ -218,27 +218,27 @@ public final class WorldManager {
                                  endPlatformCoords.getBlockY(),
                                  endPlatformCoords.getBlockZ());
         }
-	}
+    }
 
-	private World createWorld(String worldName, World.Environment environment) {
-		World world = new WorldCreator(worldName).environment(environment).generator(new Void()).createWorld();
-		if (world == null) {
-			throw new IllegalStateException(worldName);
-		}
-		world.setAutoSave(false);
-		Difficulty difficulty = Difficulty.getByValue(minecraftServer.getDifficulty());
-		if (difficulty != null) {
-			world.setDifficulty(difficulty);
+    private World createWorld(String worldName, World.Environment environment) {
+        World world = new WorldCreator(worldName).environment(environment).generator(new Void()).createWorld();
+        if (world == null) {
+            throw new IllegalStateException(worldName);
+        }
+        world.setAutoSave(false);
+        Difficulty difficulty = Difficulty.getByValue(minecraftServer.getDifficulty());
+        if (difficulty != null) {
+            world.setDifficulty(difficulty);
             world.setSpawnFlags(difficulty != Difficulty.PEACEFUL, minecraftServer.getSpawnAnimals());
-		}
-		return world;
-	}
+        }
+        return world;
+    }
 
-	public Location getSpawnPoint() {
-		double[] coords = currentEntry.getCoords();
-		float[] rotation = currentEntry.getRotation();
-		return new Location(overworld, coords[0], coords[1], coords[2], rotation[0], rotation[1]);
-	}
+    public Location getSpawnPoint() {
+        double[] coords = currentEntry.getCoords();
+        float[] rotation = currentEntry.getRotation();
+        return new Location(overworld, coords[0], coords[1], coords[2], rotation[0], rotation[1]);
+    }
 
     private void teleportPlayer(Player player) {
         player.leaveVehicle();
@@ -373,17 +373,17 @@ public final class WorldManager {
         }
     }
 
-	public Inventory getSelectorMenuInventory() {
-		return selectorMenuInventory;
-	}
+    public Inventory getSelectorMenuInventory() {
+        return selectorMenuInventory;
+    }
 
-	public boolean isWorldSelectorMenuInventory(Inventory inventory) {
-		if (inventory == selectorMenuInventory) {
-			return true;
-		}
-		return inventory instanceof CraftInventory && selectorMenuInventory instanceof CraftInventory
-				&& ((CraftInventory) inventory).getInventory() == ((CraftInventory) selectorMenuInventory).getInventory();
-	}
+    public boolean isWorldSelectorMenuInventory(Inventory inventory) {
+        if (inventory == selectorMenuInventory) {
+            return true;
+        }
+        return inventory instanceof CraftInventory && selectorMenuInventory instanceof CraftInventory
+                && ((CraftInventory) inventory).getInventory() == ((CraftInventory) selectorMenuInventory).getInventory();
+    }
 
     public boolean isWorldActive(World world) {
         return world != null && (world == overworld || world == nether || world == end);
@@ -393,39 +393,39 @@ public final class WorldManager {
         return world.getName().startsWith(HarborReference.TEMPORARY_WORLD_PREFIX);
     }
 
-	public ItemStack getWorldSelectorItemStack() {
-		return worldSelectorItemStack;
-	}
+    public ItemStack getWorldSelectorItemStack() {
+        return worldSelectorItemStack;
+    }
 
-	public int getWorldCount() {
-		return worldEntries.size();
-	}
+    public int getWorldCount() {
+        return worldEntries.size();
+    }
 
-	public boolean isSwitching() {
-		return switching;
-	}
+    public boolean isSwitching() {
+        return switching;
+    }
 
-	public WorldEntry getWorldEntry(int index) {
-		return worldEntries.get(index);
-	}
+    public WorldEntry getWorldEntry(int index) {
+        return worldEntries.get(index);
+    }
 
-	public World getOverworld() {
-		return overworld;
-	}
+    public World getOverworld() {
+        return overworld;
+    }
 
-	public World getNether() {
-		return nether;
-	}
+    public World getNether() {
+        return nether;
+    }
 
-	public World getEnd() {
-		return end;
-	}
+    public World getEnd() {
+        return end;
+    }
 
-	public Location getEndTeleportLocation() {
-		if (end == null) {
-			return null;
-		}
+    public Location getEndTeleportLocation() {
+        if (end == null) {
+            return null;
+        }
         // vanilla end platform
-		return minecraftServer.getPlayerList().calculateTarget(getSpawnPoint(), ((CraftWorld) end).getHandle());
-	}
+        return minecraftServer.getPlayerList().calculateTarget(getSpawnPoint(), ((CraftWorld) end).getHandle());
+    }
 }

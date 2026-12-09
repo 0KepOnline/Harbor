@@ -19,32 +19,32 @@ import java.util.List;
 import java.util.regex.Matcher;
 
 public final class WorldEntry {
-	private final File dir;
-	private final String title;
-	private final ItemStack selectorItemStack;
-	private final double[] coords;
-	private final float[] rotation;
+    private final File dir;
+    private final String title;
+    private final ItemStack selectorItemStack;
+    private final double[] coords;
+    private final float[] rotation;
     private final InventoryEnderChest ec;
 
-	public WorldEntry(File dir, String selectorIdDamagePair, HarborReference strings) throws IOException {
-		this.dir = dir;
-		File levelFile = new File(dir, AnvilUtils.LEVEL_FILE);
-		if (!dir.isDirectory()) {
-			throw new IOException(strings.format("messages.error",
+    public WorldEntry(File dir, String selectorIdDamagePair, HarborReference strings) throws IOException {
+        this.dir = dir;
+        File levelFile = new File(dir, AnvilUtils.LEVEL_FILE);
+        if (!dir.isDirectory()) {
+            throw new IOException(strings.format("messages.error",
                                                  "details",
                                                  "World directory not found: " + dir.getPath()));
-		}
-		if (!levelFile.isFile()) {
-			throw new IOException(strings.format("messages.error",
+        }
+        if (!levelFile.isFile()) {
+            throw new IOException(strings.format("messages.error",
                                                  "details",
                                                  "World dir is missing level.dat: " + dir.getPath()));
-		}
-		NBTTagCompound nbtTagCompound;
-		try (InputStream inputStream = Files.newInputStream(levelFile.toPath())) {
+        }
+        NBTTagCompound nbtTagCompound;
+        try (InputStream inputStream = Files.newInputStream(levelFile.toPath())) {
             // decompresses & extracts world root tag
-			nbtTagCompound = NBTCompressedStreamTools.a(inputStream).getCompound("Data");
-		}
-		title = nbtTagCompound.getString("LevelName");
+            nbtTagCompound = NBTCompressedStreamTools.a(inputStream).getCompound("Data");
+        }
+        title = nbtTagCompound.getString("LevelName");
 
         ///
         ///  TODO:
@@ -52,57 +52,57 @@ public final class WorldEntry {
         ///  If you want to actually use this plugin for anything aside demonstrating singleplayer worlds to a few people,
         ///  consider rewriting this. I didn't add any multiplayer world support for purpose.s
         ///
-		NBTTagCompound player = nbtTagCompound.getCompound("Player"); // singleplayer
-		NBTTagList position = player.getList("Pos");
-		NBTTagList rotationList = player.getList("Rotation");
-		if (player.getInt("Dimension") == 0
+        NBTTagCompound player = nbtTagCompound.getCompound("Player"); // singleplayer
+        NBTTagList position = player.getList("Pos");
+        NBTTagList rotationList = player.getList("Rotation");
+        if (player.getInt("Dimension") == 0
                 && position != null && position.size() == 3
                 && rotationList != null && rotationList.size() == 2) {
-			coords = new double[] {
-					((NBTTagDouble) position.get(0)).data,
-					((NBTTagDouble) position.get(1)).data,
-					((NBTTagDouble) position.get(2)).data
-			};
-			rotation = new float[] {
-					((NBTTagFloat) rotationList.get(0)).data,
-					((NBTTagFloat) rotationList.get(1)).data
-			};
-		} else {
-			// this may be far from the portal, but there's no way to look up the entrance portal anyway
-			coords = new double[] {
-					nbtTagCompound.getInt("SpawnX"),
-					nbtTagCompound.getInt("SpawnY"),
-					nbtTagCompound.getInt("SpawnZ")
-			};
-			rotation = new float[2];
-		}
+            coords = new double[] {
+                    ((NBTTagDouble) position.get(0)).data,
+                    ((NBTTagDouble) position.get(1)).data,
+                    ((NBTTagDouble) position.get(2)).data
+            };
+            rotation = new float[] {
+                    ((NBTTagFloat) rotationList.get(0)).data,
+                    ((NBTTagFloat) rotationList.get(1)).data
+            };
+        } else {
+            // this may be far from the portal, but there's no way to look up the entrance portal anyway
+            coords = new double[] {
+                    nbtTagCompound.getInt("SpawnX"),
+                    nbtTagCompound.getInt("SpawnY"),
+                    nbtTagCompound.getInt("SpawnZ")
+            };
+            rotation = new float[2];
+        }
         ec = new InventoryEnderChest();
         ec.a(player.getList("EnderItems")); // read EC container
 
         Matcher matcher = HarborReference.WORLD_SELECTOR_ID_PATTERN.matcher(selectorIdDamagePair);
-		if (!matcher.matches()) {
-			throw new IOException(strings.format("messages.error",
+        if (!matcher.matches()) {
+            throw new IOException(strings.format("messages.error",
                                                  "details",
                                                  "Wrong id:damage pair: " + selectorIdDamagePair));
-		}
-		try {
-			int itemId = Integer.parseInt(matcher.group(1));
-			short damage = matcher.group(2) != null
+        }
+        try {
+            int itemId = Integer.parseInt(matcher.group(1));
+            short damage = matcher.group(2) != null
                     ? Short.parseShort(matcher.group(2))
                     : 0;
-			selectorItemStack = new ItemStack(itemId, 1, damage);
-			ItemMeta selectorItemMeta = selectorItemStack.getItemMeta();
-			if (selectorItemMeta != null) {
-				selectorItemMeta.setDisplayName(strings.get("menu.world-name-prefix") + title);
+            selectorItemStack = new ItemStack(itemId, 1, damage);
+            ItemMeta selectorItemMeta = selectorItemStack.getItemMeta();
+            if (selectorItemMeta != null) {
+                selectorItemMeta.setDisplayName(strings.get("menu.world-name-prefix") + title);
                 selectorItemMeta.setLore(generateSelectorLore(nbtTagCompound, strings));
-				selectorItemStack.setItemMeta(selectorItemMeta);
-			}
-		} catch (NumberFormatException exception) {
-			throw new IOException(strings.format("messages.error",
+                selectorItemStack.setItemMeta(selectorItemMeta);
+            }
+        } catch (NumberFormatException exception) {
+            throw new IOException(strings.format("messages.error",
                                                  "details",
                                                   "Out of bounds id:damage pair: " + selectorIdDamagePair), exception);
-		}
-	}
+        }
+    }
 
     private static String addSelectorLorePrefix(String loreLine, HarborReference strings) {
         return strings.get("menu.world-lore-prefix") + loreLine;
@@ -149,25 +149,25 @@ public final class WorldEntry {
 
 
 
-	public File getDir() {
-		return dir;
-	}
+    public File getDir() {
+        return dir;
+    }
 
-	public String getTitle() {
-		return title;
-	}
+    public String getTitle() {
+        return title;
+    }
 
-	public ItemStack getSelectorItemStack() {
-		return selectorItemStack;
-	}
+    public ItemStack getSelectorItemStack() {
+        return selectorItemStack;
+    }
 
-	public double[] getCoords() {
-		return coords.clone(); // immutable by purpose
-	}
+    public double[] getCoords() {
+        return coords.clone(); // immutable by purpose
+    }
 
-	public float[] getRotation() {
-		return rotation.clone(); // immutable by purpose
-	}
+    public float[] getRotation() {
+        return rotation.clone(); // immutable by purpose
+    }
 
     public Inventory getEC() {
         return new CraftInventory(ec);

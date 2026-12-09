@@ -6,8 +6,8 @@ import org.bukkit.generator.ChunkGenerator;
 import java.util.Random;
 
 public final class Void extends ChunkGenerator {
-	@Override
-	public byte[][] generateBlockSections(World world, Random random, int x, int z, BiomeGrid biomes) {
-		return new byte[16][];
-	}
+    @Override
+    public byte[][] generateBlockSections(World world, Random random, int x, int z, BiomeGrid biomes) {
+        return new byte[16][];
+    }
 }
