@@ -50,7 +50,7 @@ public final class WorldManager {
 
     private Inventory selectorMenuInventory;
     private ItemStack worldSelectorItemStack;
-    private int worldSelectorSlot;
+    private final int worldSelectorSlot;
 
     private int namesakeCounter;
     private volatile boolean switching;
@@ -313,12 +313,16 @@ public final class WorldManager {
     }
 
     public void selectWorld(final WorldEntry entry, Player playerSelecting) {
+        selectWorld(entry, playerSelecting.getName());
+    }
+
+    public void selectWorld(final WorldEntry entry, String sourceSelecting) {
         if (entry == currentEntry || switching) {
             return;
         }
         switching = true;
         Bukkit.broadcastMessage(strings.format("messages.world-selection",
-                                               "player", playerSelecting.getName(),
+                                               "source", sourceSelecting,
                                                "world", entry.getTitle()));
         final String temporaryWorldName = getNewTemporaryWorldName();
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {

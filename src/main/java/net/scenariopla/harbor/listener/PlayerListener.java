@@ -1,20 +1,25 @@
 package net.scenariopla.harbor.listener;
 
 import net.scenariopla.harbor.HarborReference;
+import net.scenariopla.harbor.command.NoOpCommand;
+import net.scenariopla.harbor.command.SelectorCommand;
 import net.scenariopla.harbor.world.WorldManager;
 
 import net.minecraft.server.v1_5_R3.EntityItem;
 import org.bukkit.*;
+import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.command.Command;
+import org.bukkit.command.defaults.*;
+import org.bukkit.craftbukkit.v1_5_R3.CraftServer;
 import org.bukkit.craftbukkit.v1_5_R3.entity.CraftItem;
 import org.bukkit.craftbukkit.v1_5_R3.entity.CraftPlayer;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Hanging;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
+import org.bukkit.event.*;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.hanging.HangingBreakByEntityEvent;
@@ -23,11 +28,9 @@ import org.bukkit.event.block.Action;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.plugin.java.JavaPlugin;
+import com.google.common.collect.ImmutableList;
 
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public final class PlayerListener implements Listener {
     private static final Set<Material> INTERACTIVE_BLOCKS = EnumSet.of(
@@ -42,6 +45,15 @@ public final class PlayerListener implements Listener {
             Material.BED_BLOCK, Material.CAKE_BLOCK, Material.DIODE,
             Material.COMMAND
     );
+    private static final List<Class<? extends Command>> WHITELISTED_COMMANDS = ImmutableList.of(
+            SelectorCommand.class,
+            //vanilla
+            MeCommand.class,
+            SeedCommand.class,
+            TellCommand.class,
+            TimeCommand.class,
+            WeatherCommand.class
+    );
 
 
     private final JavaPlugin plugin;
@@ -54,6 +66,11 @@ public final class PlayerListener implements Listener {
         this.worlds = worlds;
     }
 
+    public void register() {
+        Bukkit.getPluginManager().registerEvents(this, plugin);
+    }
+
+
 
     private static void enforceCreative(Player player) {
         if (player.getGameMode() != GameMode.CREATIVE) {
@@ -65,6 +82,13 @@ public final class PlayerListener implements Listener {
 
     private static boolean isBlockInteractive(Block block) {
         return INTERACTIVE_BLOCKS.contains(block.getType());
+    }
+
+    public static boolean isCommandWhitelisted(Command command) {
+        if (command instanceof NoOpCommand) {
+            command = ((NoOpCommand) command).getDelegate();
+        }
+        return command != null && WHITELISTED_COMMANDS.contains(command.getClass());
     }
 
     @EventHandler
@@ -218,7 +242,13 @@ public final class PlayerListener implements Listener {
 
     @EventHandler
     public void onCommand(PlayerCommandPreprocessEvent event) {
-        if (!event.getPlayer().isOp()) {
+        Player player = event.getPlayer();
+        if (player.isOp()) {
+            return; // allow op to use any
+        }
+        String commandName = event.getMessage().split(" ")[0].substring(1);
+        Command command = ((CraftServer) plugin.getServer()).getCommandMap().getCommand(commandName);
+        if (!isCommandWhitelisted(command)) {
             event.setCancelled(true);
         }
     }

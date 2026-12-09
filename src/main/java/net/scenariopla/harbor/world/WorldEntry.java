@@ -25,6 +25,7 @@ public final class WorldEntry {
     private final double[] coords;
     private final float[] rotation;
     private final InventoryEnderChest ec;
+    private final long worldSeed;
 
     public WorldEntry(File dir, String selectorIdDamagePair, HarborReference strings) throws IOException {
         this.dir = dir;
@@ -78,6 +79,7 @@ public final class WorldEntry {
         }
         ec = new InventoryEnderChest();
         ec.a(player.getList("EnderItems")); // read EC container
+        worldSeed = nbtTagCompound.getLong("RandomSeed");
 
         Matcher matcher = HarborReference.WORLD_SELECTOR_ID_PATTERN.matcher(selectorIdDamagePair);
         if (!matcher.matches()) {
@@ -103,6 +105,8 @@ public final class WorldEntry {
                                                   "Out of bounds id:damage pair: " + selectorIdDamagePair), exception);
         }
     }
+
+
 
     private static String addSelectorLorePrefix(String loreLine, HarborReference strings) {
         return strings.get("menu.world-lore-prefix") + loreLine;
@@ -148,7 +152,8 @@ public final class WorldEntry {
                     loreLines.add(addSelectorLorePrefix(strings.format("menu.world-lore-position",
                                                         "x", String.valueOf(x),
                                                         "y", String.valueOf(y),
-                                                        "z", String.valueOf(z)), strings));
+                                                        "z", String.valueOf(z)),
+                                                        strings));
                 }
             }
         }

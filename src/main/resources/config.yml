@@ -25,13 +25,24 @@ menu:
   world-lore-last-played: 'Last played: {formatted-timestamp}'
   world-lore-position: 'Position: {x} {y} {z}'
 
+# commands
+commands:
+  fallback-prefix: 'harbor'
+  usage: 'Usage: {usage}'
+  selector:
+    name: 'world'
+    description: 'World selector'
+    usage: '/{name} <index>'
+    not-enough-arguments: 'Specify world index: {usage}'
+    console-source: 'An unknown force'
+
 # logging messages
 messages:
   error: 'Error: {details}'
   warning: 'Warning: {details}'
 
   operation-failed: 'Operation failed: {details}'
-  world-selection: '{player} selected the world "{world}"'
+  world-selection: '{source} selected the world "{world}"'
   server-closed: 'Thank you,
 
     I''ll say goodbye soon.

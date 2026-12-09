@@ -1,5 +1,9 @@
 package net.scenariopla.harbor;
 
+import org.bukkit.command.defaults.SeedCommand;
+import org.bukkit.command.defaults.TimeCommand;
+import org.bukkit.command.defaults.VanillaCommand;
+import org.bukkit.command.defaults.WeatherCommand;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -12,7 +16,9 @@ import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.regex.Pattern;
+import com.google.common.collect.ImmutableList;
 
 import static net.scenariopla.harbor.inventory.CustomInventoryFactory.SLOTS_CHEST_DOUBLE;
 
@@ -32,6 +38,12 @@ public final class HarborReference {
 
     public static final long UNLOAD_TIMER_TICKS = 40; // 2s
     public static final long PORTAL_COOLDOWN_MILLISECONDS = 3500;
+
+    public static final List<Class<? extends VanillaCommand>> NO_OP_COMMANDS = ImmutableList.of(
+            SeedCommand.class,
+            TimeCommand.class,
+            WeatherCommand.class
+    );
 
 
     private final YamlConfiguration values;

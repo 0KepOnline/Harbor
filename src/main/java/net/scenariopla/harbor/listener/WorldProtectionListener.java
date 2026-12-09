@@ -17,12 +17,12 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
+import com.google.common.collect.ImmutableList;
 
-import java.util.Arrays;
 import java.util.List;
 
 public final class WorldProtectionListener implements Listener {
-    private static final List<Class<? extends Event>> BLOCKED_EVENTS = Arrays.asList(
+    private static final List<Class<? extends Event>> BLOCKED_EVENTS = ImmutableList.of(
             BlockBreakEvent.class,
             BlockPlaceEvent.class,
             PlayerBucketFillEvent.class,
@@ -59,14 +59,16 @@ public final class WorldProtectionListener implements Listener {
         }
     }
 
+
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void onBreakRestore(BlockBreakEvent event) {
         if (!event.isCancelled()) {
             return;
         }
-        final Player player = event.getPlayer();
-        final Block block = event.getBlock();
-        final World worldPlayer = player.getWorld();
+        Player player = event.getPlayer();
+        Block block = event.getBlock();
+        World worldPlayer = player.getWorld();
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!player.isOnline() || !worlds.isWorldActive(worldPlayer) || worldPlayer != block.getWorld()) {
                 return;

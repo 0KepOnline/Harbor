@@ -1,13 +1,19 @@
 package net.scenariopla.harbor;
 
+import net.scenariopla.harbor.command.NoOpCommand;
+import net.scenariopla.harbor.command.SelectorCommand;
 import net.scenariopla.harbor.listener.InventoryListener;
 import net.scenariopla.harbor.listener.PlayerListener;
 import net.scenariopla.harbor.listener.WorldProtectionListener;
 import net.scenariopla.harbor.world.WorldManager;
 
+import org.bukkit.command.SimpleCommandMap;
+import org.bukkit.command.defaults.VanillaCommand;
+import org.bukkit.craftbukkit.v1_5_R3.CraftServer;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
+import java.util.ArrayList;
 
 @SuppressWarnings("unused")
 public final class Main extends JavaPlugin {
@@ -28,15 +34,34 @@ public final class Main extends JavaPlugin {
             throw new IllegalStateException(exception);
         }
 
-        getServer().getPluginManager().registerEvents(new PlayerListener(this, worlds), this);
-        getServer().getPluginManager().registerEvents(new InventoryListener(worlds), this);
-        new WorldProtectionListener(this, worlds).register();
+        registerListeners();
+        registerCommands();
     }
 
     @Override
     public void onDisable() {
         if (worlds != null) {
             worlds.shutdown();
+        }
+    }
+
+
+    private void registerListeners() {
+        new PlayerListener(this, worlds).register();
+        new InventoryListener(this, worlds).register();
+        new WorldProtectionListener(this, worlds).register();
+    }
+
+    private void registerCommands() {
+        SimpleCommandMap commandMap = ((CraftServer) getServer()).getCommandMap();
+        String fallbackPrefix = strings.get("commands.fallback-prefix");
+
+        commandMap.register(fallbackPrefix, new SelectorCommand(worlds, strings));
+
+        for (VanillaCommand vanillaCommand : new ArrayList<>(commandMap.getFallbackCommands())) {
+            if (HarborReference.NO_OP_COMMANDS.contains(vanillaCommand.getClass())) {
+                commandMap.register(fallbackPrefix, new NoOpCommand(vanillaCommand));
+            }
         }
     }
 }
