@@ -38,6 +38,9 @@ import java.util.List;
 import java.util.Map;
 
 public final class WorldManager {
+    public final static int SELECTOR_SLOT_DEFAULT = 4;
+
+
     private final JavaPlugin plugin;
     private final HarborReference strings;
     private final MinecraftServer minecraftServer;
@@ -51,7 +54,7 @@ public final class WorldManager {
 
     private Inventory selectorMenuInventory;
     private ItemStack worldSelectorItemStack;
-    private final int worldSelectorSlot;
+    private int worldSelectorSlot;
 
     private int namesakeCounter;
     private volatile boolean switching;
@@ -61,6 +64,9 @@ public final class WorldManager {
         this.strings = strings;
         minecraftServer = ((CraftServer) Bukkit.getServer()).getServer();
         worldSelectorSlot = strings.getInt("menu.selector-slot");
+        if (worldSelectorSlot < 0 || worldSelectorSlot > 8) {
+            worldSelectorSlot = SELECTOR_SLOT_DEFAULT;
+        }
     }
 
     public void init() throws IOException {

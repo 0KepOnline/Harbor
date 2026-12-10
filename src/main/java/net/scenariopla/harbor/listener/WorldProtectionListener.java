@@ -6,12 +6,18 @@ import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Hanging;
+import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 import org.bukkit.event.*;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPortalEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
+import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.hanging.HangingPlaceEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.*;
@@ -29,8 +35,7 @@ public final class WorldProtectionListener implements Listener {
             PlayerBucketEmptyEvent.class,
             HangingPlaceEvent.class,
             FoodLevelChangeEvent.class,
-            PlayerPickupItemEvent.class,
-            PlayerDropItemEvent.class,
+            //PlayerPickupItemEvent.class,
             PlayerEditBookEvent.class,
             InventoryDragEvent.class,
             EntityPortalEvent.class
@@ -60,6 +65,32 @@ public final class WorldProtectionListener implements Listener {
     }
 
 
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onInteractEntity(PlayerInteractEntityEvent event) {
+        // players can't rotate items, and also can't put their world selector there
+        if (event.getRightClicked() instanceof ItemFrame) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onHangingBreak(HangingBreakByEntityEvent event) {
+        if (event.getRemover() instanceof Player) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onDamage(EntityDamageEvent event) {
+        Entity entity = event.getEntity();
+        if (entity instanceof Player
+                || (entity instanceof Hanging
+                && event instanceof EntityDamageByEntityEvent
+                && ((EntityDamageByEntityEvent) event).getDamager() instanceof Player)) {
+            event.setCancelled(true);
+        }
+    }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onBreakRestore(BlockBreakEvent event) {

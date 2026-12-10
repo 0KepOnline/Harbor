@@ -4,9 +4,10 @@ import net.scenariopla.harbor.HarborReference;
 import net.scenariopla.harbor.command.NoOpCommand;
 import net.scenariopla.harbor.command.PermissionedHelpCommand;
 import net.scenariopla.harbor.command.SelectorCommand;
+import net.scenariopla.harbor.inventory.HotbarInventory;
 import net.scenariopla.harbor.world.WorldManager;
 
-import net.minecraft.server.v1_5_R3.EntityItem;
+import net.minecraft.server.v1_5_R3.*;
 import org.bukkit.*;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -17,14 +18,8 @@ import org.bukkit.command.defaults.*;
 import org.bukkit.craftbukkit.v1_5_R3.CraftServer;
 import org.bukkit.craftbukkit.v1_5_R3.entity.CraftItem;
 import org.bukkit.craftbukkit.v1_5_R3.entity.CraftPlayer;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Hanging;
-import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 import org.bukkit.event.*;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.event.block.Action;
 import org.bukkit.inventory.ItemStack;
@@ -83,6 +78,48 @@ public final class PlayerListener implements Listener {
         ((CraftPlayer) player).getHandle().abilities.canInstantlyBuild = false; // SERVER-SIDE ONLY !!!
     }
 
+    @SuppressWarnings("unchecked")
+    private void clearInventory(Player player) {
+        // lock 9+ slots, as they can't be cleared
+        EntityPlayer entityPlayer = ((CraftPlayer) player).getHandle();
+        if (!(entityPlayer.inventory instanceof HotbarInventory)) {
+            entityPlayer.inventory = new HotbarInventory(entityPlayer);
+            ((CraftPlayer) player).setHandle(entityPlayer);
+        }
+        entityPlayer.inventory.items = new net.minecraft.server.v1_5_R3.ItemStack[9];
+
+        ContainerPlayer containerPlayer = new ContainerPlayer(entityPlayer.inventory,
+                                                              !entityPlayer.world.isStatic,
+                                                              entityPlayer) {
+            @Override
+            public void addSlotListener(ICrafting listener) {
+                if (!listeners.contains(listener)) {
+                    super.addSlotListener(listener);
+                }
+            }
+        };
+        IInventory placeholderInventory = new InventoryEnderChest();
+        for (int slot = 9; slot < 36; slot++) {
+            Slot slotLocked = new Slot(placeholderInventory, slot - 9, 0, 0) {
+                @Override
+                public boolean isAllowed(net.minecraft.server.v1_5_R3.ItemStack itemStack) {
+                    return false;
+                }
+            };
+            slotLocked.g = slot; // slot number
+            containerPlayer.c.set(slot, slotLocked);
+        }
+        entityPlayer.defaultContainer = containerPlayer;
+        entityPlayer.activeContainer = containerPlayer;
+        containerPlayer.addSlotListener(entityPlayer);
+
+        PlayerInventory playerInventory = player.getInventory();
+        playerInventory.clear();
+        playerInventory.setArmorContents(new ItemStack[4]);
+        playerInventory.setItem(worlds.getWorldSelectorSlot(), worlds.getWorldSelectorItemStack());
+        playerInventory.setHeldItemSlot(worlds.getWorldSelectorSlot());
+    }
+
     private static boolean isBlockInteractive(Block block) {
         return INTERACTIVE_BLOCKS.contains(block.getType());
     }
@@ -112,10 +149,7 @@ public final class PlayerListener implements Listener {
         Player player = event.getPlayer();
         enforceCreative(player);
         worlds.pollinateEC(player);
-        PlayerInventory playerInventory = player.getInventory();
-        playerInventory.clear();
-        playerInventory.setItem(worlds.getWorldSelectorSlot(), worlds.getWorldSelectorItemStack());
-        playerInventory.setHeldItemSlot(worlds.getWorldSelectorSlot());
+        clearInventory(player);
         player.teleport(worlds.getSpawnPoint());
     }
 
@@ -128,6 +162,7 @@ public final class PlayerListener implements Listener {
     public void onChangedWorld(PlayerChangedWorldEvent event) {
         Player player = event.getPlayer();
         enforceCreative(player);
+        clearInventory(player);
         player.setExp(0);
         player.setLevel(0);
     }
@@ -139,6 +174,7 @@ public final class PlayerListener implements Listener {
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (player.isOnline()) {
                 enforceCreative(player);
+                clearInventory(player);
             }
         });
     }
@@ -148,30 +184,21 @@ public final class PlayerListener implements Listener {
         Player player = event.getPlayer();
         Action action = event.getAction();
         ItemStack itemStack = event.getItem();
-        if (itemStack == null
-                || itemStack.getType() != worlds.getWorldSelectorItemStack().getType()
-                || player.getInventory().getHeldItemSlot() != worlds.getWorldSelectorSlot()) {
+        if (itemStack == null || action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) {
             return;
         }
-        if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK
-                && (player.isSneaking() || !isBlockInteractive(event.getClickedBlock()))) {
+        if (Item.byId[itemStack.getType().getId()] instanceof ItemArmor) {
+            event.setUseItemInHand(Event.Result.DENY);
+            EntityPlayer entityPlayer = ((CraftPlayer) player).getHandle();
+            entityPlayer.updateInventory(entityPlayer.activeContainer);
+        }
+        if (itemStack.getType() == worlds.getWorldSelectorItemStack().getType()
+                && player.getInventory().getHeldItemSlot() == worlds.getWorldSelectorSlot()
+                && (action == Action.RIGHT_CLICK_AIR
+                    || player.isSneaking()
+                    || !isBlockInteractive(event.getClickedBlock()))) {
             event.setCancelled(true);
             player.openInventory(worlds.getSelectorMenuInventory());
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onInteractEntity(PlayerInteractEntityEvent event) {
-        // players can't rotate items, and also can't put their world selector there
-        if (event.getRightClicked() instanceof ItemFrame) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onHangingBreak(HangingBreakByEntityEvent event) {
-        if (event.getRemover() instanceof Player) {
-            event.setCancelled(true);
         }
     }
 
@@ -180,22 +207,15 @@ public final class PlayerListener implements Listener {
         Player player = event.getPlayer();
         PlayerInventory playerInventory = player.getInventory();
         int slot = playerInventory.getHeldItemSlot();
-        ItemStack itemStack = event.getItemDrop().getItemStack().clone();
         ItemStack itemStackHeld = playerInventory.getItem(slot);
-        if (itemStackHeld != null && itemStackHeld.getType() != Material.AIR) {
-            itemStack.setAmount(itemStackHeld.getAmount() + itemStack.getAmount());
-        }
-        playerInventory.setItem(slot, itemStack);
-        ((EntityItem) ((CraftItem) event.getItemDrop()).getHandle()).getItemStack().count = 0;
-    }
-
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onDamage(EntityDamageEvent event) {
-        Entity entity = event.getEntity();
-        if (entity instanceof Player
-                || (entity instanceof Hanging
-                    && event instanceof EntityDamageByEntityEvent
-                && ((EntityDamageByEntityEvent) event).getDamager() instanceof Player)) {
+        ItemStack itemStack = event.getItemDrop().getItemStack().clone();
+        if (slot == worlds.getWorldSelectorSlot()
+                && itemStack != null && itemStack.equals(worlds.getWorldSelectorItemStack())) {
+            if (itemStackHeld != null && itemStackHeld.getType() != Material.AIR) {
+                itemStack.setAmount(itemStackHeld.getAmount() + itemStack.getAmount());
+            }
+            playerInventory.setItem(slot, itemStack);
+            ((EntityItem) ((CraftItem) event.getItemDrop()).getHandle()).getItemStack().count = 0;
             event.setCancelled(true);
         }
     }
