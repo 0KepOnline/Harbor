@@ -31,7 +31,7 @@ commands:
   usage: 'Usage: {usage}'
   selector:
     name: 'world'
-    description: 'World selector'
+    description: 'Selects the world to visit'
     usage: '/{name} <index>'
     not-enough-arguments: 'Specify world index: {usage}'
     console-source: 'An unknown force'

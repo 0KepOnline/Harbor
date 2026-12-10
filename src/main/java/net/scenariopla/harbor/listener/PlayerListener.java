@@ -2,6 +2,7 @@ package net.scenariopla.harbor.listener;
 
 import net.scenariopla.harbor.HarborReference;
 import net.scenariopla.harbor.command.NoOpCommand;
+import net.scenariopla.harbor.command.PermissionedHelpCommand;
 import net.scenariopla.harbor.command.SelectorCommand;
 import net.scenariopla.harbor.world.WorldManager;
 
@@ -11,6 +12,7 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.command.Command;
+import org.bukkit.command.SimpleCommandMap;
 import org.bukkit.command.defaults.*;
 import org.bukkit.craftbukkit.v1_5_R3.CraftServer;
 import org.bukkit.craftbukkit.v1_5_R3.entity.CraftItem;
@@ -46,6 +48,7 @@ public final class PlayerListener implements Listener {
             Material.COMMAND
     );
     private static final List<Class<? extends Command>> WHITELISTED_COMMANDS = ImmutableList.of(
+            PermissionedHelpCommand.class,
             SelectorCommand.class,
             //vanilla
             MeCommand.class,
@@ -84,12 +87,25 @@ public final class PlayerListener implements Listener {
         return INTERACTIVE_BLOCKS.contains(block.getType());
     }
 
-    public static boolean isCommandWhitelisted(Command command) {
+    private static boolean isCommandWhitelisted(Command command) {
         if (command instanceof NoOpCommand) {
             command = ((NoOpCommand) command).getDelegate();
         }
         return command != null && WHITELISTED_COMMANDS.contains(command.getClass());
     }
+
+    public static Set<String> getWhitelistedCommands(SimpleCommandMap commandMap) {
+        List<Command> commands = new ArrayList<>(commandMap.getCommands());
+        commands.addAll(commandMap.getFallbackCommands());
+        Set<String> commandsWhitelisted = new HashSet<>();
+        for (Command command : commands) {
+            if (isCommandWhitelisted(command) && command.getPermission() != null) {
+                Collections.addAll(commandsWhitelisted, command.getPermission().split(";"));
+            }
+        }
+        return commandsWhitelisted;
+    }
+
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {

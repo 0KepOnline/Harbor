@@ -1,6 +1,7 @@
 package net.scenariopla.harbor;
 
 import net.scenariopla.harbor.command.NoOpCommand;
+import net.scenariopla.harbor.command.PermissionedHelpCommand;
 import net.scenariopla.harbor.command.SelectorCommand;
 import net.scenariopla.harbor.listener.InventoryListener;
 import net.scenariopla.harbor.listener.PlayerListener;
@@ -19,6 +20,8 @@ import java.util.ArrayList;
 public final class Main extends JavaPlugin {
     private HarborReference strings;
     private WorldManager worlds;
+
+
 
     @Override
     public void onEnable() {
@@ -56,6 +59,8 @@ public final class Main extends JavaPlugin {
         SimpleCommandMap commandMap = ((CraftServer) getServer()).getCommandMap();
         String fallbackPrefix = strings.get("commands.fallback-prefix");
 
+        commandMap.register(fallbackPrefix,
+                            new PermissionedHelpCommand(PlayerListener.getWhitelistedCommands(commandMap)));
         commandMap.register(fallbackPrefix, new SelectorCommand(worlds, strings));
 
         for (VanillaCommand vanillaCommand : new ArrayList<>(commandMap.getFallbackCommands())) {
