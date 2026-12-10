@@ -35,6 +35,14 @@ commands:
     usage: '/{name} <index>'
     not-enough-arguments: 'Specify world index: {usage}'
     console-source: 'An unknown force'
+  disable-world-protection:
+    name: 'unprotect'
+    description: 'Allows the player to modify the world'
+    usage: '/{name} [player]'
+    not-enough-arguments: 'Specify player name: {usage}'
+    player-not-found: 'Player not found: {player}'
+    disabled: 'World protection disabled for {player}'
+    enabled: 'World protection enabled for {player}'
 
 # logging messages
 messages:

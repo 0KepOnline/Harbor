@@ -13,33 +13,20 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.*;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.SignChangeEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityPortalEvent;
-import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.hanging.HangingPlaceEvent;
-import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.*;
+import org.bukkit.event.world.PortalCreateEvent;
+import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
-import com.google.common.collect.ImmutableList;
 
-import java.util.List;
+import java.util.function.Function;
 
 public final class WorldProtectionListener implements Listener {
-    private static final List<Class<? extends Event>> BLOCKED_EVENTS = ImmutableList.of(
-            BlockBreakEvent.class,
-            BlockPlaceEvent.class,
-            PlayerBucketFillEvent.class,
-            PlayerBucketEmptyEvent.class,
-            HangingPlaceEvent.class,
-            FoodLevelChangeEvent.class,
-            //PlayerPickupItemEvent.class,
-            PlayerEditBookEvent.class,
-            InventoryDragEvent.class,
-            EntityPortalEvent.class
-    );
     private static final BlockFace[] RESEND_FACES = {
             BlockFace.SELF,
                              BlockFace.UP,
@@ -55,15 +42,36 @@ public final class WorldProtectionListener implements Listener {
         this.worlds = worlds;
     }
 
+
+
+    private <E extends Event> void block(PluginManager manager,
+                                         Class<E> type,
+                                         Function<E, Player> player) {
+        manager.registerEvent(type, this, EventPriority.HIGH, (listener, event) -> {
+            if (!type.isInstance(event)) {
+                return;
+            }
+            if (!worlds.isWorldProtectionDisabled(player.apply(type.cast(event)))) {
+                ((Cancellable) event).setCancelled(true);
+            }
+        }, plugin);
+    }
+
     public void register() {
         PluginManager manager = Bukkit.getPluginManager();
         manager.registerEvents(this, plugin);
-        for (Class<? extends Event> eventClass : BLOCKED_EVENTS) {
-            manager.registerEvent(eventClass, this, EventPriority.HIGH,
-                    (listener, event) -> ((Cancellable) event).setCancelled(true), plugin);
-        }
+        block(manager, BlockBreakEvent.class,        BlockBreakEvent::getPlayer);
+        block(manager, BlockPlaceEvent.class,        BlockPlaceEvent::getPlayer);
+        block(manager, PlayerBucketFillEvent.class,  PlayerEvent::getPlayer);
+        block(manager, PlayerBucketEmptyEvent.class, PlayerEvent::getPlayer);
+        block(manager, PlayerFishEvent.class,        PlayerEvent::getPlayer);
+        block(manager, PlayerShearEntityEvent.class, PlayerEvent::getPlayer);
+        block(manager, PlayerEditBookEvent.class,    PlayerEvent::getPlayer);
+        block(manager, HangingPlaceEvent.class,      HangingPlaceEvent::getPlayer);
+        block(manager, SignChangeEvent.class,        SignChangeEvent::getPlayer);
+        block(manager, StructureGrowEvent.class,     StructureGrowEvent::getPlayer);
+        block(manager, PortalCreateEvent.class,      e -> null);
     }
-
 
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -76,7 +84,7 @@ public final class WorldProtectionListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onHangingBreak(HangingBreakByEntityEvent event) {
-        if (event.getRemover() instanceof Player) {
+        if (event.getRemover() instanceof Player && !worlds.isWorldProtectionDisabled((Player) event.getRemover())) {
             event.setCancelled(true);
         }
     }

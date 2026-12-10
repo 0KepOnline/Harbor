@@ -1,5 +1,6 @@
 package net.scenariopla.harbor;
 
+import net.scenariopla.harbor.command.DisableWorldProtectionCommand;
 import net.scenariopla.harbor.command.NoOpCommand;
 import net.scenariopla.harbor.command.PermissionedHelpCommand;
 import net.scenariopla.harbor.command.SelectorCommand;
@@ -62,6 +63,7 @@ public final class Main extends JavaPlugin {
         commandMap.register(fallbackPrefix,
                             new PermissionedHelpCommand(PlayerListener.getWhitelistedCommands(commandMap)));
         commandMap.register(fallbackPrefix, new SelectorCommand(worlds, strings));
+        commandMap.register(fallbackPrefix, new DisableWorldProtectionCommand(worlds, strings));
 
         for (VanillaCommand vanillaCommand : new ArrayList<>(commandMap.getFallbackCommands())) {
             if (HarborReference.NO_OP_COMMANDS.contains(vanillaCommand.getClass())) {

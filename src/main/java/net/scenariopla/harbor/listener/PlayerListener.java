@@ -20,6 +20,7 @@ import org.bukkit.craftbukkit.v1_5_R3.entity.CraftItem;
 import org.bukkit.craftbukkit.v1_5_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.*;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.event.block.Action;
 import org.bukkit.inventory.ItemStack;
@@ -70,12 +71,13 @@ public final class PlayerListener implements Listener {
 
 
 
-    private static void enforceCreative(Player player) {
+    private void enforceCreative(Player player) {
         if (player.getGameMode() != GameMode.CREATIVE) {
             player.setGameMode(GameMode.CREATIVE);
         }
         player.setAllowFlight(true);
-        ((CraftPlayer) player).getHandle().abilities.canInstantlyBuild = false; // SERVER-SIDE ONLY !!!
+        // SERVER-SIDE ONLY !!!
+        ((CraftPlayer) player).getHandle().abilities.canInstantlyBuild = worlds.isWorldProtectionDisabled(player);
     }
 
     @SuppressWarnings("unchecked")
@@ -155,7 +157,9 @@ public final class PlayerListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        lastPortalUse.remove(event.getPlayer().getName());
+        Player player = event.getPlayer();
+        lastPortalUse.remove(player.getName());
+        worlds.setWorldProtection(player, true);
     }
 
     @EventHandler
@@ -210,7 +214,7 @@ public final class PlayerListener implements Listener {
         ItemStack itemStackHeld = playerInventory.getItem(slot);
         ItemStack itemStack = event.getItemDrop().getItemStack().clone();
         if (slot == worlds.getWorldSelectorSlot()
-                && itemStack != null && itemStack.equals(worlds.getWorldSelectorItemStack())) {
+                && itemStack != null && itemStack.isSimilar(worlds.getWorldSelectorItemStack())) {
             if (itemStackHeld != null && itemStackHeld.getType() != Material.AIR) {
                 itemStack.setAmount(itemStackHeld.getAmount() + itemStack.getAmount());
             }
@@ -218,6 +222,11 @@ public final class PlayerListener implements Listener {
             ((EntityItem) ((CraftItem) event.getItemDrop()).getHandle()).getItemStack().count = 0;
             event.setCancelled(true);
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onFoodLevelChange(FoodLevelChangeEvent event) {
+        event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.HIGH)

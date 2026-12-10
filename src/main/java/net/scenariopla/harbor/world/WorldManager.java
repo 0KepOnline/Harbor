@@ -32,10 +32,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.Arrays;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public final class WorldManager {
     public final static int SELECTOR_SLOT_DEFAULT = 4;
@@ -51,6 +48,7 @@ public final class WorldManager {
     private World overworld;
     private World nether;
     private World end;
+    private final Set<String> protectionDisabledPlayers = new HashSet<>();
 
     private Inventory selectorMenuInventory;
     private ItemStack worldSelectorItemStack;
@@ -278,6 +276,7 @@ public final class WorldManager {
         try {
             createWorlds(worldName);
             currentEntry = entry;
+            protectionDisabledPlayers.clear();
 
             strings.set(HarborReference.LAST_WORLD_KEY, entry.getDir().getName());
             try {
@@ -465,5 +464,18 @@ public final class WorldManager {
         }
         // vanilla end platform
         return minecraftServer.getPlayerList().calculateTarget(getSpawnPoint(), ((CraftWorld) end).getHandle());
+    }
+
+    public boolean isWorldProtectionDisabled(Player player) {
+        return player != null && protectionDisabledPlayers.contains(player.getName());
+    }
+
+    public void setWorldProtection(Player player, boolean worldProtection) {
+        if (!worldProtection) {
+            protectionDisabledPlayers.add(player.getName());
+        } else {
+            protectionDisabledPlayers.remove(player.getName());
+        }
+        ((CraftPlayer) player).getHandle().abilities.canInstantlyBuild = !worldProtection;
     }
 }
