@@ -3,7 +3,7 @@
 This is an one-off CraftBukkit 1.5.2 show & tell plugin made to easily demonstrate old worlds and switch between them, while having a basic world protection that keeps worlds immutable when revisited.
 
 <div align="center">
-    <img alt="An example photo of my own old 1.5.2 world, made in the late 2014." src="README-Photo.jpg" width="400" />
+    <img alt="An example picture of my own old 1.5.2 world, made in the late 2014." src="README-Picture.jpg" width="400" />
 </div>
 
 ## Building
