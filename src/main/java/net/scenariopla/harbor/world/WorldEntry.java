@@ -25,7 +25,6 @@ public final class WorldEntry {
     private final double[] coords;
     private final float[] rotation;
     private final InventoryEnderChest ec;
-    private final long worldSeed;
 
     public WorldEntry(File dir, String selectorIdDamagePair, HarborReference strings) throws IOException {
         this.dir = dir;
@@ -79,7 +78,6 @@ public final class WorldEntry {
         }
         ec = new InventoryEnderChest();
         ec.a(player.getList("EnderItems")); // read EC container
-        worldSeed = nbtTagCompound.getLong("RandomSeed");
 
         Matcher matcher = HarborReference.WORLD_SELECTOR_ID_PATTERN.matcher(selectorIdDamagePair);
         if (!matcher.matches()) {
