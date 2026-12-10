@@ -53,6 +53,7 @@ public final class PlayerListener implements Listener {
             TimeCommand.class,
             WeatherCommand.class
     );
+    private static final String PERMISSION_NOT_WHITELISTED = "harbor.not-whitelisted";
 
 
     private final JavaPlugin plugin;
@@ -143,6 +144,16 @@ public final class PlayerListener implements Listener {
             }
         }
         return commandsWhitelisted;
+    }
+
+    public static void filterTabCompletion(SimpleCommandMap commandMap) {
+        Set<Command> commands = new HashSet<>(commandMap.getCommands());
+        commands.addAll(commandMap.getFallbackCommands());
+        for (Command command : commands) {
+            if (!isCommandWhitelisted(command)) {
+                command.setPermission(PERMISSION_NOT_WHITELISTED);
+            }
+        }
     }
 
 

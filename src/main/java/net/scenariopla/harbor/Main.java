@@ -70,5 +70,6 @@ public final class Main extends JavaPlugin {
                 commandMap.register(fallbackPrefix, new NoOpCommand(vanillaCommand));
             }
         }
+        getServer().getScheduler().runTask(this, () -> PlayerListener.filterTabCompletion(commandMap));
     }
 }
